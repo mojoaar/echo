@@ -79,6 +79,7 @@ export default function DocsPage() {
           <a className="docs-nav-link" href="#api-history">/api/history</a>
           <a className="docs-nav-link" href="#api-stats">/api/stats</a>
           <a className="docs-nav-link" href="#api-health">/api/health</a>
+          <a className="docs-nav-link" href="#openapi">OpenAPI</a>
 
           <NavGroup label="Operations" />
           <a className="docs-nav-link" href="#environment">Environment variables</a>
@@ -310,6 +311,16 @@ export default function DocsPage() {
             <Code>{`curl ${siteUrl}/api/health`}</Code>
             <Code>{`{ "status": "ok" }`}</Code>
           </Endpoint>
+
+          <h2 id="openapi">OpenAPI</h2>
+          <p>
+            The machine-readable API contract is available at{' '}
+            {/* JSON asset, not a Next.js page. */}
+            {/* oxlint-disable-next-line next/no-html-link-for-pages */}
+            <a href="/openapi.json"><code>/openapi.json</code></a> (OpenAPI 3.1).
+            It covers every public endpoint, the error shape, rate-limit headers,
+            and token-protected stats/readiness responses.
+          </p>
 
           <h2 id="environment">Environment variables</h2>
           <table>

@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Public OpenAPI 3.1 specification at `/openapi.json`, covering all public endpoints.
 - Playwright coverage for the service worker offline fallback and unit coverage for the 30-second homepage statistics cache.
 
 ### Changed
