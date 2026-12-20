@@ -68,10 +68,10 @@ async function stubWhoisWithAsn(page: Page) {
 }
 
 async function stubLeaflet(page: Page) {
-  await page.route('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', async (route) => {
+  await page.route('**/vendor/leaflet/1.9.4/leaflet.css', async (route) => {
     await route.fulfill({ contentType: 'text/css', body: '' });
   });
-  await page.route('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', async (route) => {
+  await page.route('**/vendor/leaflet/1.9.4/leaflet.js', async (route) => {
     await route.fulfill({
       contentType: 'application/javascript',
       body: `window.L={map:function(el){return {setView:function(){return this},remove:function(){},invalidateSize:function(){},el:el}},tileLayer:function(){return {addTo:function(){}}},divIcon:function(opts){return opts},marker:function(coords,opts){return {addTo:function(map){var node=document.createElement('div');node.innerHTML=opts.icon.html;map.el.appendChild(node.firstElementChild);return {bindPopup:function(){return {openPopup:function(){}}}}}}}};`,

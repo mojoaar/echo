@@ -2,14 +2,14 @@ import { headers } from 'next/headers';
 import { extractVisitorIp, normalizeIp } from '@/lib/ip';
 import { isValidIp } from '@/lib/validate';
 import { lookupInfo } from '@/lib/geo';
-import { countLookups, countSince, countCountries, topCountryCodes } from '@/lib/db';
+import { emptyFeedStats, getFeedStats } from '@/lib/feed-stats';
 import type { IpInfo } from '@/lib/types';
 import CopyButton from '@/components/ui/CopyButton';
 import CopyLinkButton from '@/components/ui/CopyLinkButton';
 import RefreshButton from '@/components/ui/RefreshButton';
 import LookupForm from '@/components/ui/LookupForm';
 import { MapTrigger } from '@/components/ui/MapModal';
-import FeedStats, { type FeedRanges } from '@/components/ui/FeedStats';
+import FeedStats from '@/components/ui/FeedStats';
 import WhoisSection from '@/components/ui/WhoisSection';
 import DnsSection from '@/components/ui/DnsSection';
 import TypeOnText from '@/components/ui/TypeOnText';
@@ -20,9 +20,6 @@ import type { Metadata } from 'next';
 import { classifyActivityActor, isActivityPathExcluded, recordActivityEvent, resolveActivityChannel } from '@/lib/activity';
 
 export const dynamic = 'force-dynamic';
-
-const FEED_STATS_CACHE_MS = 30_000;
-let cachedFeedStats: { expiresAt: number; value: { total: number; ranges: FeedRanges } } | null = null;
 
 function logOperationalEvent(event: {
   category: string;
@@ -135,44 +132,10 @@ export default async function Page({
     } catch {}
   }
 
-  const now = Date.now();
-  const DAY_MS = 86_400_000;
-  let stats = { total: 0, ranges: {} as FeedRanges };
+  let stats = emptyFeedStats();
   try {
-    if (!cachedFeedStats || cachedFeedStats.expiresAt <= now) {
-      const total = countLookups();
-      cachedFeedStats = {
-        expiresAt: now + FEED_STATS_CACHE_MS,
-        value: {
-          total,
-          ranges: {
-            '24h': {
-              count: countSince(now - DAY_MS),
-              countries: countCountries(now - DAY_MS),
-              topCountries: topCountryCodes(12, now - DAY_MS),
-            },
-            '7d': {
-              count: countSince(now - 7 * DAY_MS),
-              countries: countCountries(now - 7 * DAY_MS),
-              topCountries: topCountryCodes(12, now - 7 * DAY_MS),
-            },
-            '30d': {
-              count: countSince(now - 30 * DAY_MS),
-              countries: countCountries(now - 30 * DAY_MS),
-              topCountries: topCountryCodes(12, now - 30 * DAY_MS),
-            },
-            all: {
-              count: total,
-              countries: countCountries(),
-              topCountries: topCountryCodes(12),
-            },
-          },
-        },
-      };
-    }
-    stats = cachedFeedStats.value;
+    stats = getFeedStats();
   } catch {
-    cachedFeedStats = null;
     logOperationalEvent({ category: 'database_read', endpoint: 'page', status: 'error', durationMs: 0 });
   }
 

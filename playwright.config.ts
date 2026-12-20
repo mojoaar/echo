@@ -40,6 +40,15 @@ export default defineConfig({
       testMatch: /home\.spec\.ts|api\.spec\.ts|docs\.spec\.ts/,
     },
     {
+      name: 'offline-chromium',
+      use: {
+        ...devices['Desktop Chrome'],
+        baseURL: `http://127.0.0.1:${unconfiguredPort}`,
+        serviceWorkers: 'allow',
+      },
+      testMatch: /offline\.spec\.ts/,
+    },
+    {
       name: 'admin-desktop',
       use: { ...devices['Desktop Chrome'], baseURL: `http://127.0.0.1:${adminDesktopPort}` },
       testMatch: /admin\.spec\.ts/,

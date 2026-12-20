@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Playwright coverage for the service worker offline fallback and unit coverage for the 30-second homepage statistics cache.
+
+### Fixed
+
+- Homepage falls back to empty statistics instead of crashing when the database read fails.
+- The map modal browser test stubs the self-hosted Leaflet assets instead of the removed unpkg URLs.
+
 ## [1.10.0] - 2026-12-20
 
 ### Changed
