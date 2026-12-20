@@ -295,7 +295,7 @@ export default function DocsPage() {
 }`}</Code>
           </Endpoint>
 
-          <Endpoint id="api-stats" method="GET" path="/api/stats" desc="Private owner analytics guarded by STATS_TOKEN. Pass ?token= or an Authorization: Bearer header.">
+          <Endpoint id="api-stats" method="GET" path="/api/stats" desc="Private owner analytics guarded by STATS_TOKEN. Use an Authorization: Bearer header; the ?token= query parameter is deprecated.">
             <Code>{`curl -H "Authorization: Bearer $STATS_TOKEN" ${siteUrl}/api/stats`}</Code>
             <Code>{`{
   "total": 1234,

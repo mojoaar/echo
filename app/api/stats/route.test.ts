@@ -96,6 +96,9 @@ describe('GET /api/stats', () => {
     const res = await GET(new Request('http://localhost/api/stats?token=secret-value'));
     expect(res.status).toBe(200);
     expect(res.headers.get('cache-control')).toBe('no-store');
+    expect(res.headers.get('warning')).toBe(
+      '299 - "query token authentication is deprecated; use Authorization: Bearer"',
+    );
     const body = await res.json();
     expect(body.total).toBe(2);
     expect(typeof body.last24h).toBe('number');
@@ -115,6 +118,7 @@ describe('GET /api/stats', () => {
       })
     );
     expect(res.status).toBe(200);
+    expect(res.headers.get('warning')).toBeNull();
     expect(recordActivityEvent).not.toHaveBeenCalled();
   });
 

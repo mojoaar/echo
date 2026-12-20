@@ -15,6 +15,7 @@ function safeEqual(a: string, b: string): boolean {
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const expected = process.env.STATS_TOKEN;
+  // Deprecated compatibility fallback; prefer Authorization: Bearer.
   const queryToken = url.searchParams.get('token');
   const auth = request.headers.get('authorization');
   const bearer = auth?.startsWith('Bearer ') ? auth.slice(7) : null;
@@ -57,5 +58,9 @@ export async function GET(request: Request) {
     }));
     return apiError(500, 'internal server error', 'internal_error', { 'cache-control': 'no-store' });
   }
-  return Response.json(body, { headers: { 'cache-control': 'no-store' } });
+  const headers: Record<string, string> = { 'cache-control': 'no-store' };
+  if (!bearer && queryToken) {
+    headers.warning = '299 - "query token authentication is deprecated; use Authorization: Bearer"';
+  }
+  return Response.json(body, { headers });
 }
