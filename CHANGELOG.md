@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Scheduled MMDB data refresh no longer crashes with `ReferenceError: reject is not defined` on download errors.
+
 ## [1.9.1] - 2026-09-01
 
 ### Changed

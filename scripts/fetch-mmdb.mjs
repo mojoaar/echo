@@ -21,13 +21,13 @@ function hasMmdbMagic(file) {
 function download(url, dest) {
   const tmp = `${dest}.tmp`;
   const out = createWriteStream(tmp);
-  const rejectWith = (err) => {
-    try {
-      unlinkSync(tmp);
-    } catch {}
-    reject(err);
-  };
   return new Promise((resolve, reject) => {
+    const rejectWith = (err) => {
+      try {
+        unlinkSync(tmp);
+      } catch {}
+      reject(err);
+    };
     https
       .get(url, (res) => {
         if (res.statusCode !== 200) {
