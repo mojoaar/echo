@@ -3,12 +3,20 @@ import https from 'node:https';
 import { pipeline } from 'node:stream/promises';
 import { createGunzip } from 'node:zlib';
 
-const month = process.env.MMDB_MONTH ?? '2026-08';
 const base = 'https://download.db-ip.com/free';
 
+function candidateMonths() {
+  if (process.env.MMDB_MONTH) return [process.env.MMDB_MONTH];
+  const now = new Date();
+  return [0, 1].map((monthsBack) => {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - monthsBack, 1));
+    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+  });
+}
+
 const targets = [
-  { url: `${base}/dbip-city-lite-${month}.mmdb.gz`, dest: 'data/dbip-city-lite.mmdb' },
-  { url: `${base}/dbip-asn-lite-${month}.mmdb.gz`, dest: 'data/dbip-asn-lite.mmdb' },
+  { name: 'dbip-city-lite', dest: 'data/dbip-city-lite.mmdb' },
+  { name: 'dbip-asn-lite', dest: 'data/dbip-asn-lite.mmdb' },
 ];
 
 const mmdbMarker = Buffer.from([0xab, 0xcd, 0xef, 0x4d, 0x61, 0x78, 0x4d, 0x69, 0x6e, 0x64, 0x2e, 0x63, 0x6f, 0x6d]);
@@ -53,10 +61,23 @@ function download(url, dest) {
 
 mkdirSync('data', { recursive: true });
 
+const months = candidateMonths();
+
 for (const target of targets) {
   if (hasMmdbMagic(target.dest)) {
     console.log(`skip ${target.dest} (already present)`);
     continue;
   }
-  await download(target.url, target.dest);
+  let lastError;
+  for (const month of months) {
+    try {
+      await download(`${base}/${target.name}-${month}.mmdb.gz`, target.dest);
+      lastError = undefined;
+      break;
+    } catch (err) {
+      if (!/^HTTP 404 /.test(err.message)) throw err;
+      lastError = err;
+    }
+  }
+  if (lastError) throw lastError;
 }

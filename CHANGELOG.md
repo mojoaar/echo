@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Scheduled MMDB data refresh no longer crashes with `ReferenceError: reject is not defined` on download errors.
+- MMDB downloads use the current month (falling back to the previous month when not yet published) instead of a pinned month that disappears from db-ip, and no longer crash with `ReferenceError: reject is not defined` on download errors.
 
 ## [1.9.1] - 2026-09-01
 
