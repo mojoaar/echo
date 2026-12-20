@@ -4,6 +4,7 @@ import {
   DnsError,
   isPublicHostname,
   isValidHostname,
+  resolveDnssec,
   resolvePtr,
   resolveRecords,
   type DnsResolver,
@@ -370,5 +371,49 @@ describe('resolvePtr', () => {
     };
 
     await expect(resolvePtr('8.8.8.8', resolver)).rejects.toMatchObject({ code: 'upstream_unavailable' });
+  });
+});
+
+describe('resolveDnssec', () => {
+  afterEach(() => {
+    clearDnsCache();
+  });
+
+  function dohFetch(ad: boolean) {
+    return vi.fn(async (input: string | URL | Request) => {
+      const url = new URL(String(input));
+      const type = url.searchParams.get('type');
+      const answer = type === 'DNSKEY'
+        ? [{ name: 'cloudflare.com', type: 48, data: '257 3 13 key' }]
+        : [{ name: 'cloudflare.com', type: 43, data: '2371 13 2 digest' }];
+      return new Response(JSON.stringify({ Status: 0, AD: ad, Answer: ad ? answer : [] }), { status: 200 });
+    });
+  }
+
+  it('returns secure DNSSEC records and caches the result', async () => {
+    const doFetch = dohFetch(true);
+    const first = await resolveDnssec('cloudflare.com', doFetch);
+    expect(first).toEqual({
+      status: 'secure',
+      validated: true,
+      ds: ['2371 13 2 digest'],
+      dnskey: ['257 3 13 key'],
+    });
+    expect(doFetch).toHaveBeenCalledTimes(2);
+
+    const second = await resolveDnssec('cloudflare.com', doFetch);
+    expect(second).toEqual(first);
+    expect(doFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('returns insecure when the resolver did not validate DNSSEC', async () => {
+    const result = await resolveDnssec('unsigned.example', dohFetch(false));
+    expect(result).toEqual({ status: 'insecure', validated: false, ds: [], dnskey: [] });
+  });
+
+  it('returns unknown when DoH fails', async () => {
+    const doFetch = vi.fn(async () => { throw new Error('network down'); });
+    const result = await resolveDnssec('failure.example', doFetch);
+    expect(result).toEqual({ status: 'unknown', validated: false, ds: [], dnskey: [] });
   });
 });

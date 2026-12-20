@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import DocsHighlight from '@/components/docs/DocsHighlight';
 import SiteFooter from '@/components/ui/SiteFooter';
 import SiteHeader from '@/components/ui/SiteHeader';
@@ -81,6 +82,7 @@ export default function DocsPage() {
           <a className="docs-nav-link" href="#api-stats">/api/stats</a>
           <a className="docs-nav-link" href="#api-health">/api/health</a>
           <a className="docs-nav-link" href="#openapi">OpenAPI</a>
+          <Link className="docs-nav-link" href="/docs/api">Swagger UI</Link>
 
           <NavGroup label="Operations" />
           <a className="docs-nav-link" href="#environment">Environment variables</a>
@@ -265,7 +267,7 @@ export default function DocsPage() {
 }`}</Code>
           </Endpoint>
 
-          <Endpoint id="api-dns" method="GET" path="/api/dns" desc="Resolves A, AAAA, CNAME, MX, NS, TXT, SOA, SRV and CAA records for ?name= with cache metadata.">
+          <Endpoint id="api-dns" method="GET" path="/api/dns" desc="Resolves A, AAAA, CNAME, MX, NS, TXT, SOA, SRV and CAA records plus DNSSEC status for ?name= with cache metadata.">
             <Code>{`curl "${siteUrl}/api/dns?name=example.com"`}</Code>
             <Code>{`{
   "name": "example.com",
@@ -283,7 +285,13 @@ export default function DocsPage() {
   "cache": "miss",
   "resolvedAt": "2026-08-20T10:00:00.000Z",
   "durationMs": 42,
-  "partial": false
+  "partial": false,
+  "dnssec": {
+    "status": "secure",
+    "validated": true,
+    "ds": ["2371 13 2 3299..."],
+    "dnskey": ["257 3 13 mdss..."]
+  }
 }`}</Code>
           </Endpoint>
 
@@ -331,9 +339,11 @@ export default function DocsPage() {
             The machine-readable API contract is available at{' '}
             {/* JSON asset, not a Next.js page. */}
             {/* oxlint-disable-next-line next/no-html-link-for-pages */}
-            <a href="/openapi.json"><code>/openapi.json</code></a> (OpenAPI 3.1).
-            It covers every public endpoint, the error shape, rate-limit headers,
-            and token-protected stats/readiness responses.
+            <a href="/openapi.json"><code>/openapi.json</code></a> (OpenAPI 3.1),
+            and the interactive Swagger UI is at{' '}
+            <Link href="/docs/api">/docs/api</Link>. It covers every public endpoint,
+            the error shape, rate-limit headers, and token-protected stats/readiness
+            responses.
           </p>
 
           <h2 id="environment">Environment variables</h2>
@@ -358,6 +368,7 @@ export default function DocsPage() {
               <tr><td>DNS_CACHE_TTL_MS</td><td>30000</td><td>Successful DNS cache lifetime</td></tr>
               <tr><td>DNS_FAILURE_TTL_MS</td><td>5000</td><td>Failed DNS cache lifetime</td></tr>
               <tr><td>DNS_CACHE_MAX</td><td>100</td><td>Maximum cached hostnames</td></tr>
+              <tr><td>DNS_DOH_URL</td><td>https://cloudflare-dns.com/dns-query</td><td>DNS-over-HTTPS endpoint used for DNSSEC metadata</td></tr>
               <tr><td>LOOKUP_RETENTION_DAYS</td><td>90</td><td>How long lookup rows are kept</td></tr>
               <tr><td>STATS_TOKEN</td><td>(unset)</td><td>Secret protecting /api/stats; endpoint disabled when unset</td></tr>
               <tr><td>HEALTH_TOKEN</td><td>(unset)</td><td>Secret protecting authenticated readiness detail</td></tr>

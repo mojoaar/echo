@@ -381,9 +381,19 @@ export function openApiDocument(version: string) {
             caa: { type: 'array', items: { type: 'string' } },
           },
         },
+        DnssecInfo: {
+          type: 'object',
+          required: ['status', 'validated', 'ds', 'dnskey'],
+          properties: {
+            status: { type: 'string', enum: ['secure', 'insecure', 'unknown'] },
+            validated: { type: 'boolean' },
+            ds: { type: 'array', items: { type: 'string' } },
+            dnskey: { type: 'array', items: { type: 'string' } },
+          },
+        },
         DnsResponse: {
           type: 'object',
-          required: ['name', 'records', 'cache', 'resolvedAt', 'durationMs', 'partial'],
+          required: ['name', 'records', 'cache', 'resolvedAt', 'durationMs', 'partial', 'dnssec'],
           properties: {
             name: { type: 'string' },
             records: { $ref: '#/components/schemas/DnsRecords' },
@@ -391,6 +401,7 @@ export function openApiDocument(version: string) {
             resolvedAt: { type: 'string', format: 'date-time' },
             durationMs: { type: 'number' },
             partial: { type: 'boolean' },
+            dnssec: { $ref: '#/components/schemas/DnssecInfo' },
           },
         },
         PtrResponse: {

@@ -34,7 +34,7 @@ export function contentSecurityPolicy(nonce?: string): string {
     `default-src 'self'`,
     `script-src ${scriptSources.join(' ')}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' https://a.basemaps.cartocdn.com https://b.basemaps.cartocdn.com https://c.basemaps.cartocdn.com https://d.basemaps.cartocdn.com",
+    "img-src 'self' data: https://a.basemaps.cartocdn.com https://b.basemaps.cartocdn.com https://c.basemaps.cartocdn.com https://d.basemaps.cartocdn.com",
     "font-src 'self' data:",
     `connect-src ${connectSources.join(' ')}`,
     "object-src 'none'",

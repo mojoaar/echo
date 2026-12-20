@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Public OpenAPI 3.1 specification at `/openapi.json`, covering all public endpoints.
 - `/api/ptr?ip=` reverse-DNS endpoint returning PTR hostnames for public IPs, with DNS caching/timeouts, rate limiting, activity logging, OpenAPI and docs coverage.
+- DNSSEC metadata (`DNSKEY`, `DS`, validation status) in `/api/dns`, using a configurable DoH endpoint with best-effort `unknown` fallback.
+- Self-hosted Swagger UI at `/docs/api` for the `/openapi.json` spec.
 
 ## [1.10.2] - 2026-12-20
 

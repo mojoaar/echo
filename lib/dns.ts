@@ -29,6 +29,13 @@ export interface PtrLookupResult {
   durationMs: number;
 }
 
+export interface DnssecInfo {
+  status: 'secure' | 'insecure' | 'unknown';
+  validated: boolean;
+  ds: string[];
+  dnskey: string[];
+}
+
 export interface DnsResolver {
   resolve(hostname: string, rrtype: string): Promise<unknown>;
   reverse?(ip: string): Promise<string[]>;
@@ -85,12 +92,14 @@ const settledCache = new Map<string, SettledCacheEntry>();
 const pendingCache = new Map<string, Promise<DnsLookupResult>>();
 const ptrSettledCache = new Map<string, { result: PtrLookupResult; expiresAt: number }>();
 const ptrPendingCache = new Map<string, Promise<PtrLookupResult>>();
+const dnssecCache = new Map<string, { info: DnssecInfo; expiresAt: number }>();
 
 export function clearDnsCache(): void {
   settledCache.clear();
   pendingCache.clear();
   ptrSettledCache.clear();
   ptrPendingCache.clear();
+  dnssecCache.clear();
 }
 
 function envNumber(name: string, fallback: number, minimum: number): number {
@@ -434,4 +443,78 @@ export async function resolvePtr(
   );
   ptrPendingCache.set(normalized, promise);
   return promise;
+}
+
+interface DohAnswer {
+  type?: unknown;
+  data?: unknown;
+}
+
+async function queryDoh(
+  name: string,
+  type: 'DNSKEY' | 'DS',
+  recordType: number,
+  doFetch: typeof fetch,
+  signal: AbortSignal,
+): Promise<{ ad: boolean; records: string[] }> {
+  const base = process.env.DNS_DOH_URL?.trim() || 'https://cloudflare-dns.com/dns-query';
+  const url = new URL(base);
+  url.searchParams.set('name', name);
+  url.searchParams.set('type', type);
+  url.searchParams.set('do', '1');
+  const response = await doFetch(url.toString(), {
+    headers: { accept: 'application/dns-json' },
+    signal,
+  });
+  if (!response.ok) throw new Error(`DoH HTTP ${response.status}`);
+  const data = await response.json() as { AD?: unknown; Answer?: unknown };
+  const answers = Array.isArray(data.Answer) ? data.Answer as DohAnswer[] : [];
+  const records = answers
+    .filter((answer) => answer.type === recordType && typeof answer.data === 'string')
+    .map((answer) => answer.data as string);
+  return { ad: data.AD === true, records };
+}
+
+export async function resolveDnssec(
+  name: string,
+  doFetch: typeof fetch = fetch,
+): Promise<DnssecInfo> {
+  const normalized = name.toLowerCase();
+  const now = Date.now();
+  const cached = dnssecCache.get(normalized);
+  if (cached && cached.expiresAt > now) return cached.info;
+  const settings = config();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), settings.timeoutMs);
+  let info: DnssecInfo;
+  let failed = false;
+  try {
+    const [dnskeyResult, dsResult] = await Promise.all([
+      queryDoh(normalized, 'DNSKEY', 48, doFetch, controller.signal),
+      queryDoh(normalized, 'DS', 43, doFetch, controller.signal),
+    ]);
+    const validated = dnskeyResult.ad || dsResult.ad;
+    const hasRecords = dnskeyResult.records.length > 0 || dsResult.records.length > 0;
+    info = {
+      status: validated && hasRecords ? 'secure' : 'insecure',
+      validated,
+      ds: dsResult.records,
+      dnskey: dnskeyResult.records,
+    };
+  } catch {
+    failed = true;
+    info = { status: 'unknown', validated: false, ds: [], dnskey: [] };
+  } finally {
+    clearTimeout(timer);
+  }
+  while (dnssecCache.size >= settings.cacheMax) {
+    const oldest = dnssecCache.keys().next().value;
+    if (oldest === undefined) break;
+    dnssecCache.delete(oldest);
+  }
+  dnssecCache.set(normalized, {
+    info,
+    expiresAt: Date.now() + (failed ? settings.failureTtlMs : settings.cacheTtlMs),
+  });
+  return info;
 }

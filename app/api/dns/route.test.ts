@@ -11,6 +11,12 @@ vi.mock('@/lib/activity', async (importOriginal) => ({
 
 vi.mock('@/lib/dns', () => ({
   isPublicHostname: (name: string) => /^[a-z0-9.-]+$/i.test(name) && name.includes('.'),
+  resolveDnssec: vi.fn(async () => ({
+    status: 'secure',
+    validated: true,
+    ds: ['2371 13 2 digest'],
+    dnskey: ['257 3 13 key'],
+  })),
   resolveRecords: vi.fn(async () => ({
     records: {
       a: ['87.104.91.82'],
@@ -46,6 +52,12 @@ describe('GET /api/dns', () => {
     expect(body.resolvedAt).toBe('2026-08-19T12:00:00.000Z');
     expect(body.durationMs).toBe(12);
     expect(body.partial).toBe(false);
+    expect(body.dnssec).toEqual({
+      status: 'secure',
+      validated: true,
+      ds: ['2371 13 2 digest'],
+      dnskey: ['257 3 13 key'],
+    });
     expect(body).not.toHaveProperty('resolver');
     expect(body).not.toHaveProperty('error');
     expect(res.headers.get('x-ratelimit-limit')).toMatch(/^\d+$/);

@@ -29,8 +29,9 @@ describe('security headers', () => {
     expect(csp).not.toContain("script-src 'self' 'unsafe-inline'");
     expect(csp).not.toMatch(/(?:script-src|style-src)[^;]*\bhttps:\/\/unpkg\.com(?:\s|;|$)/);
 
-    expect(csp).toContain("img-src 'self'");
-    expect(csp).not.toMatch(/img-src[^;]*(?:data:|blob:|https:\/\/\*\.basemaps\.cartocdn\.com)/);
+    expect(csp).toContain("img-src 'self' data:");
+    expect(csp).not.toMatch(/img-src[^;]*blob:/);
+    expect(csp).not.toMatch(/img-src[^;]*https:\/\/\*\.basemaps\.cartocdn\.com/);
     for (const host of ['a', 'b', 'c', 'd']) {
       expect(csp).toContain(`https://${host}.basemaps.cartocdn.com`);
     }

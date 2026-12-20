@@ -43,6 +43,7 @@ describe('openApiDocument', () => {
       expect.arrayContaining(['cname', 'srv', 'caa']),
     );
     expect(doc.components.schemas.PtrResponse.required).toContain('hostnames');
+    expect(doc.components.schemas.DnsResponse.required).toContain('dnssec');
     expect(doc.components.schemas.StatsResponse.required).toContain('topIps');
   });
 });

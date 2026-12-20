@@ -1,4 +1,4 @@
-import { resolveRecords, isPublicHostname } from '@/lib/dns';
+import { resolveDnssec, resolveRecords, isPublicHostname } from '@/lib/dns';
 import { getRateLimiter } from '@/lib/ratelimit';
 import { extractVisitorIp } from '@/lib/ip';
 import { apiError, withRateHeaders } from '@/lib/api';
@@ -34,7 +34,10 @@ export async function GET(request: Request) {
     );
   }
   try {
-    const result = await resolveRecords(name);
+    const [result, dnssec] = await Promise.all([
+      resolveRecords(name),
+      resolveDnssec(name),
+    ]);
     if (!isActivityPathExcluded(request)) try {
       recordActivityEvent({
         ip: extractVisitorIp(request.headers) ?? 'unknown',
@@ -48,7 +51,7 @@ export async function GET(request: Request) {
         partial: result.partial,
       });
     } catch {}
-    return Response.json({ name: name.toLowerCase(), ...result }, {
+    return Response.json({ name: name.toLowerCase(), ...result, dnssec }, {
       headers: withRateHeaders(corsHeaders, rate),
     });
   } catch (error) {
