@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-20
+
 ### Added
 
 - A snowflake toggle next to the theme toggle turns the December hero effects off/on; it appears only in December, is hidden when reduced motion is preferred, and persists the choice in localStorage.
