@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Swagger UI at `/docs/api` now follows the site's dark/light theme using Swagger's built-in dark mode.
 - Main UI lookup fixes: explicit private-IP lookups show the IP and copy actions instead of claiming the visitor is on a private network; WHOIS data resets when navigating to another IP; DNS/WHOIS/PTR requests are cancelled and stale results cleared; invalid lookups keep the "Your IP address" label; a malformed `APP_URL` no longer crashes metadata; the map modal locks background scrolling and reports tile failures; rate-limit messages use `Retry-After`.
 - Documentation now matches runtime behavior: privacy exposure via `/api/stats`, rate-limit scope and headers, containerized reverse-proxy networking, environment defaults, retention windows, and the release/tag push flow. README, AGENTS.md, `.env.example` and sitemap were updated; `/api/dns` now rate-limits before input validation.
 

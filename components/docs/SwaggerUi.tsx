@@ -22,6 +22,18 @@ export default function SwaggerUi() {
   const [error, setError] = useState(false);
 
   useEffect(() => {
+    const el = document.documentElement;
+    const sync = () => el.classList.toggle('dark-mode', el.getAttribute('data-theme') !== 'light');
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(el, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => {
+      observer.disconnect();
+      el.classList.remove('dark-mode');
+    };
+  }, []);
+
+  useEffect(() => {
     let cancelled = false;
     const link = document.createElement('link');
     link.rel = 'stylesheet';

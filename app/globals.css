@@ -1173,6 +1173,13 @@ footer a:hover {
   color: var(--text);
 }
 
+.swagger-wrap {
+  margin-top: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
 .docs-content table {
   width: 100%;
   border-collapse: collapse;
