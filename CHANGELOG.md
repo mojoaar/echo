@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Tag pushes create GitHub Releases populated from `CHANGELOG.md`, and existing releases have been backfilled.
+
 ## [1.10.1] - 2026-12-20
 
 ### Added
