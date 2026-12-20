@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-20
+
 ### Changed
 
 - Admin resource trend charts sort samples chronologically, so "now" shows the newest sample and the x-axis runs oldest to newest.
