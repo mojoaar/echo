@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.11.1] - 2026-12-20
+
 ### Added
 
 - Main page now shows DNSSEC status with expandable DS/DNSKEY records, a PTR records section, a "Use my IP" reset for explicit lookups, and a prefilled lookup form.
