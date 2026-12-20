@@ -166,15 +166,17 @@ export default function DocsPage() {
           <h2 id="privacy">Privacy model</h2>
           <p>
             The public site never exposes raw visitor IPs. Recent lookups are shown as
-            aggregate totals and top countries. Exact IPs are visible only in the
-            token-protected admin dashboard. Lookup rows are pruned after{' '}
-            <code>LOOKUP_RETENTION_DAYS</code> (default 90 days). No cookies are used
-            except the optional admin session cookie.
+            aggregate totals and top countries. Exact IPs are visible only to
+            token-protected endpoints: the admin dashboard and{' '}
+            <code>/api/stats</code> (including <code>topIps</code>). Lookup and admin
+            activity rows are pruned after <code>LOOKUP_RETENTION_DAYS</code> (default
+            90 days); resource samples are kept for 30 days. No cookies are used except
+            the optional admin session cookie.
           </p>
 
           <h2 id="overview">Overview</h2>
           <p>
-            All public endpoints are <code>GET</code>. JSON endpoints return{' '}
+            All public API endpoints are <code>GET</code>. JSON endpoints return{' '}
             <code>Access-Control-Allow-Origin: *</code> and are rate limited per
             visitor IP — <code>/api/ip</code> returns plain text without CORS, and{' '}
             <code>/api/stats</code> and <code>/api/health</code> omit CORS. The
@@ -189,10 +191,17 @@ export default function DocsPage() {
 
           <h2 id="rate-limiting">Rate limiting and errors</h2>
           <p>
-            Each public endpoint has its own fixed-window budget (defaults below). A
-            response carries <code>x-ratelimit-limit</code> and{' '}
-            <code>x-ratelimit-remaining</code>. When a budget is exhausted the API
-            returns HTTP 429 with a <code>retry-after</code> header in seconds.
+            Each rate-limited endpoint has its own fixed-window budget (defaults below).
+            Responses that pass through a rate limiter carry{' '}
+            <code>x-ratelimit-limit</code> and <code>x-ratelimit-remaining</code>. When
+            a budget is exhausted the API returns HTTP 429 with a{' '}
+            <code>retry-after</code> header in seconds.
+          </p>
+          <p>
+            The <code>/api/stats</code> and <code>/api/health?readiness=1</code> budgets
+            apply to failed authentication attempts only. Successful authenticated
+            requests are not rate limited and do not include rate-limit headers.
+            Validation errors returned before rate limiting may also omit those headers.
           </p>
           <table>
             <thead>
@@ -208,8 +217,8 @@ export default function DocsPage() {
               <tr><td>/api/whois</td><td>10</td></tr>
               <tr><td>/api/dns</td><td>10</td></tr>
               <tr><td>/api/ptr</td><td>10</td></tr>
-              <tr><td>/api/stats (auth)</td><td>5</td></tr>
-              <tr><td>/api/health?readiness=1 (auth)</td><td>10</td></tr>
+              <tr><td>/api/stats failed auth</td><td>5</td></tr>
+              <tr><td>/api/health?readiness=1 failed auth</td><td>10</td></tr>
             </tbody>
           </table>
 
@@ -357,11 +366,12 @@ export default function DocsPage() {
             </thead>
             <tbody>
               <tr><td>APP_URL</td><td>https://echo.johansen.foo</td><td>Public origin used for metadata, sitemap and share links</td></tr>
-              <tr><td>TRUST_PROXY</td><td>(unset)</td><td>Set to 1 only when a reverse proxy overwrites X-Real-IP/X-Forwarded-For</td></tr>
+              <tr><td>TRUST_PROXY</td><td>(unset; compose default 1)</td><td>Set to 1 only when a reverse proxy overwrites X-Real-IP/X-Forwarded-For</td></tr>
               <tr><td>TZ</td><td>Europe/Copenhagen</td><td>Container timezone for logs and admin timestamps</td></tr>
+              <tr><td>ECHO_TAG</td><td>latest</td><td>Image tag selected by docker-compose</td></tr>
               <tr><td>RATE_LIMIT_MAX</td><td>30</td><td>Legacy global fallback for request budget per window</td></tr>
               <tr><td>RATE_LIMIT_WINDOW_MS</td><td>60000</td><td>Legacy global fallback window</td></tr>
-              <tr><td>RATE_LIMIT_&lt;ENDPOINT&gt;_MAX</td><td>ip 60, json 30, history 30, whois 10, dns 10, ptr 10, stats-auth 5, health-auth 10</td><td>Per-endpoint budget</td></tr>
+              <tr><td>RATE_LIMIT_&lt;ENDPOINT&gt;_MAX</td><td>ip 60, json 30, history 30, whois 10, dns 10, ptr 10, stats-auth 5, health-auth 10, admin-login 5, admin-session 30</td><td>Per-endpoint budget; names use underscores (e.g. <code>RATE_LIMIT_ADMIN_LOGIN_MAX</code>)</td></tr>
               <tr><td>RATE_LIMIT_&lt;ENDPOINT&gt;_WINDOW_MS</td><td>60000</td><td>Per-endpoint window</td></tr>
               <tr><td>DNS_TIMEOUT_MS</td><td>6000</td><td>Overall DNS resolution deadline</td></tr>
               <tr><td>DNS_MAX_CONCURRENCY</td><td>2</td><td>Concurrent resolver jobs</td></tr>
@@ -378,8 +388,16 @@ export default function DocsPage() {
               <tr><td>CONNECTIVITY_IPV6_URL</td><td>(unset)</td><td>IPv6 probe endpoint used by the browser diagnostic</td></tr>
               <tr><td>ECHO_IMAGE_SIZE_BYTES</td><td>(unset)</td><td>Optional deployed image size shown in admin resources</td></tr>
               <tr><td>UMAMI_SCRIPT_URL</td><td>https://umami.johansen.foo/script.js</td><td>Umami script URL; analytics only when set</td></tr>
-              <tr><td>UMAMI_WEBSITE_ID</td><td>(unset)</td><td>Umami website id; analytics only when set</td></tr>
+              <tr><td>UMAMI_WEBSITE_ID</td><td>(unset; compose default 2dd1b560-7022-49d1-8063-bd3ccc99f21d)</td><td>Umami website id; analytics only when both Umami variables are set</td></tr>
               <tr><td>CARTO_BASEMAP_KEY</td><td>(unset)</td><td>API key for CARTO basemap tiles; avoids the "API key required" watermark</td></tr>
+              <tr><td>DB_PATH</td><td>echo.db (Docker: /data/echo.db)</td><td>SQLite database path</td></tr>
+              <tr><td>SCHEMA_PATH</td><td>schema.sql</td><td>SQLite schema file path</td></tr>
+              <tr><td>MMDB_CITY</td><td>data/dbip-city-lite.mmdb (Docker: /app/data/...)</td><td>City MMDB file path</td></tr>
+              <tr><td>MMDB_ASN</td><td>data/dbip-asn-lite.mmdb (Docker: /app/data/...)</td><td>ASN MMDB file path</td></tr>
+              <tr><td>RESOURCE_CGROUP_PATH</td><td>/sys/fs/cgroup</td><td>cgroup root used by admin resource sampling</td></tr>
+              <tr><td>RESOURCE_DATA_PATH</td><td>/data</td><td>Data volume path used by admin storage sampling</td></tr>
+              <tr><td>RESOURCE_DATABASE_PATH</td><td>DB_PATH or /data/echo.db</td><td>Database file path used for storage accounting</td></tr>
+              <tr><td>RESOURCE_NET_PATH</td><td>/proc/net/dev</td><td>Network counter path used by admin sampling</td></tr>
             </tbody>
           </table>
 
@@ -392,20 +410,26 @@ export default function DocsPage() {
           <Code>{`docker compose pull
 docker compose up -d`}</Code>
           <p>
-            The service listens on loopback <code>127.0.0.1:3100</code>. A reverse
-            proxy on the same host reaches it there; set <code>TRUST_PROXY=1</code>{' '}
-            when that proxy overwrites the client IP headers. Keep the host firewall
-            closed as defense in depth. TLS and HSTS are owned by the external TLS proxy.
-            Data persists in the <code>echo-data</code> volume.
+            The compose file publishes the service on loopback{' '}
+            <code>127.0.0.1:3100</code>. A reverse proxy running directly on the same
+            host (or with host networking) can reach it there. If your proxy runs in
+            another container or on another host, put both containers on a shared
+            Docker network and proxy to the service name/port, or publish a reachable
+            address deliberately. Set <code>TRUST_PROXY=1</code> when that proxy
+            overwrites the client IP headers. Keep the host firewall closed as defense
+            in depth. TLS and HSTS are owned by the external TLS proxy. Data persists
+            in the <code>echo-data</code> volume.
           </p>
 
           <h2 id="nginx">Nginx Proxy Manager</h2>
           <p>
-            NPM 2.x Proxy Hosts automatically overwrite <code>X-Real-IP</code>,{' '}
-            <code>X-Forwarded-For</code>, <code>X-Forwarded-Proto</code> and{' '}
-            <code>X-Forwarded-Host</code>, so a single-hop setup needs no manual
-            configuration. echo trusts <code>X-Real-IP</code> first when{' '}
-            <code>TRUST_PROXY=1</code> is set.
+            With NPM 2.x in a single-hop setup, verify that your Proxy Host overwrites
+            (or sets) <code>X-Real-IP</code> with the client address and sets{' '}
+            <code>X-Forwarded-For</code>/<code>X-Forwarded-Proto</code>/
+            <code>X-Forwarded-Host</code> as needed. NPM may append to an existing{' '}
+            <code>X-Forwarded-For</code>; echo trusts <code>X-Real-IP</code> first when{' '}
+            <code>TRUST_PROXY=1</code> is set. Do not enable <code>TRUST_PROXY</code>{' '}
+            unless the proxy is the only path to the app and overwrites these headers.
           </p>
           <p>
             With Cloudflare in front, open the Advanced tab and add:{' '}
@@ -439,9 +463,17 @@ docker compose up -d`}</Code>
           <p>
             Releases use <code>npm run release:patch</code>,{' '}
             <code>npm run release:minor</code> or <code>npm run release:major</code>.
-            The script bumps the version, moves the Unreleased changelog into a dated
-            section, commits and tags. Pushing the tag triggers CI to build and publish
-            the image to GitHub Container Registry.
+            The script runs tests and lint, bumps the version, moves the Unreleased
+            changelog into a dated section, commits and creates a lightweight tag. It
+            does not push. Push the commit and tag explicitly, for example:
+          </p>
+          <Code>{`git push origin main
+git push origin v1.2.3`}</Code>
+          <p>
+            Pushing the tag triggers CI to build and publish the image to GitHub
+            Container Registry and to create a GitHub Release from the matching
+            CHANGELOG section. <code>git push --follow-tags</code> does not push
+            lightweight tags.
           </p>
 
           <h2 id="data">Data and attribution</h2>

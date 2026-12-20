@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Documentation now matches runtime behavior: privacy exposure via `/api/stats`, rate-limit scope and headers, containerized reverse-proxy networking, environment defaults, retention windows, and the release/tag push flow. README, AGENTS.md, `.env.example` and sitemap were updated; `/api/dns` now rate-limits before input validation.
+
 ## [1.11.0] - 2026-12-20
 
 ### Added

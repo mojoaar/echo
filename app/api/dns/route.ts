@@ -19,10 +19,6 @@ export async function OPTIONS() {
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
-  const name = url.searchParams.get('name')?.trim() ?? null;
-  if (!name || !isPublicHostname(name)) {
-    return apiError(400, 'invalid hostname', 'invalid_input', corsHeaders);
-  }
   const key = extractVisitorIp(request.headers) ?? 'anonymous';
   const rate = getRateLimiter('dns').allow(key);
   if (!rate.allowed) {
@@ -32,6 +28,10 @@ export async function GET(request: Request) {
       'rate_limited',
       withRateHeaders(corsHeaders, rate),
     );
+  }
+  const name = url.searchParams.get('name')?.trim() ?? null;
+  if (!name || !isPublicHostname(name)) {
+    return apiError(400, 'invalid hostname', 'invalid_input', corsHeaders);
   }
   try {
     const [result, dnssec] = await Promise.all([

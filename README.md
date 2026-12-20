@@ -10,14 +10,15 @@ and more — plus WHOIS, DNS and connectivity diagnostics.
 
 ## Features
 
-- Server-side IP + geo lookup with bundled data (no client-side geo calls)
+- Server-side IP + geo lookup with downloaded MMDB data (no client-side geo calls)
 - Lookup any IP with `?ip=`, shareable links, copy as JSON
-- On-demand WHOIS/RDAP and forward DNS resolution
+- On-demand WHOIS/RDAP, forward DNS with DNSSEC metadata, and PTR lookups
+- OpenAPI 3.1 spec and self-hosted Swagger UI at `/docs/api`
 - Optional IPv4/IPv6 connectivity diagnostic
 - Aggregate-only public statistics (raw IPs stay private)
 - Private `/admin` dashboard with resource sampling
 - Rate limited public API, SQLite storage, hardened Docker image
-- Light and dark theme, PWA support, Umami analytics
+- Light and dark theme, PWA support with offline fallback, Umami analytics
 
 ## Documentation
 
@@ -29,15 +30,22 @@ Nginx Proxy Manager setup and releasing — lives at
 ## Tech stack
 
 Next.js 16 (App Router), TypeScript, better-sqlite3, mmdb-lib, tz-lookup,
-Vitest, Playwright, Docker.
+Vitest, Playwright, oxlint, Docker.
 
 ## Quick start
 
 ```bash
 npm install
 npm run fetch:mmdb
+cp .env.example .env
 npm run dev
 ```
+
+Set `TRUST_PROXY=1` in `.env` only when running behind a reverse proxy that
+overwrites `X-Real-IP`/`X-Forwarded-For`. For local development without a proxy,
+uncomment the header trust setting only if your dev setup provides those headers;
+otherwise the homepage cannot determine the visitor IP and will show an error
+unless you pass `?ip=`.
 
 ```bash
 npm test
@@ -58,7 +66,8 @@ See the docs for full deployment and reverse-proxy guidance.
 
 ## Data
 
-Geo data via [db-ip](https://db-ip.com/) (CC BY 4.0).
+Geo data via [db-ip](https://db-ip.com/) (CC BY 4.0), downloaded by
+`npm run fetch:mmdb` into `data/`.
 
 ## License
 
