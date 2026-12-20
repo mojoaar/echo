@@ -14,7 +14,7 @@ import FeedStats from '@/components/ui/FeedStats';
 import WhoisSection from '@/components/ui/WhoisSection';
 import DnsSection from '@/components/ui/DnsSection';
 import PtrSection from '@/components/ui/PtrSection';
-import TypeOnText from '@/components/ui/TypeOnText';
+import HeroIp from '@/components/ui/HeroIp';
 import ConnectivitySection from '@/components/ui/ConnectivitySection';
 import SiteFooter from '@/components/ui/SiteFooter';
 import SiteHeader from '@/components/ui/SiteHeader';
@@ -188,7 +188,7 @@ export default async function Page({
               {info.isPrivate && showsOwnIp ? (
                 <h1 className="ip-hero">You are on a private network</h1>
               ) : (
-                <TypeOnText text={info.ip} />
+                <HeroIp key={info.ip} text={info.ip} />
               )}
               {info.isPrivate && !showsOwnIp && (
                 <p className="hero-note muted">Private address — not publicly routable.</p>
