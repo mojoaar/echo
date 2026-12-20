@@ -7,6 +7,7 @@ const paths = [
   '/api/json',
   '/api/whois',
   '/api/dns',
+  '/api/ptr',
   '/api/history',
   '/api/stats',
   '/api/health',
@@ -41,6 +42,7 @@ describe('openApiDocument', () => {
     expect(doc.components.schemas.DnsRecords.required).toEqual(
       expect.arrayContaining(['cname', 'srv', 'caa']),
     );
+    expect(doc.components.schemas.PtrResponse.required).toContain('hostnames');
     expect(doc.components.schemas.StatsResponse.required).toContain('topIps');
   });
 });

@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Public OpenAPI 3.1 specification at `/openapi.json`, covering all public endpoints.
+- `/api/ptr?ip=` reverse-DNS endpoint returning PTR hostnames for public IPs, with DNS caching/timeouts, rate limiting, activity logging, OpenAPI and docs coverage.
 
 ## [1.10.2] - 2026-12-20
 

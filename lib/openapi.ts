@@ -90,6 +90,34 @@ export function openApiDocument(version: string) {
           },
         },
       },
+      '/api/ptr': {
+        get: {
+          tags: ['Public'],
+          summary: 'Resolve PTR hostnames for a public IP',
+          description: 'Returns CORS headers. Reverse DNS lookup for a public IPv4 or IPv6 address.',
+          parameters: [
+            {
+              name: 'ip',
+              in: 'query',
+              required: true,
+              description: 'Public IPv4 or IPv6 address to reverse-lookup.',
+              schema: { type: 'string' },
+            },
+          ],
+          responses: {
+            '200': {
+              description: 'PTR hostnames with cache metadata.',
+              content: { 'application/json': { schema: { $ref: '#/components/schemas/PtrResponse' } } },
+              headers: rateLimitHeaders,
+            },
+            '400': { $ref: '#/components/responses/BadRequest' },
+            '429': { $ref: '#/components/responses/RateLimited' },
+            '500': { $ref: '#/components/responses/InternalError' },
+            '502': { $ref: '#/components/responses/UpstreamUnavailable' },
+            '504': { $ref: '#/components/responses/UpstreamTimeout' },
+          },
+        },
+      },
       '/api/history': {
         get: {
           tags: ['Public'],
@@ -363,6 +391,17 @@ export function openApiDocument(version: string) {
             resolvedAt: { type: 'string', format: 'date-time' },
             durationMs: { type: 'number' },
             partial: { type: 'boolean' },
+          },
+        },
+        PtrResponse: {
+          type: 'object',
+          required: ['ip', 'hostnames', 'cache', 'resolvedAt', 'durationMs'],
+          properties: {
+            ip: { type: 'string' },
+            hostnames: { type: 'array', items: { type: 'string' } },
+            cache: { type: 'string', enum: ['hit', 'miss'] },
+            resolvedAt: { type: 'string', format: 'date-time' },
+            durationMs: { type: 'number' },
           },
         },
         LivenessResponse: {

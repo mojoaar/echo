@@ -22,8 +22,16 @@ export interface DnsLookupResult {
   partial: boolean;
 }
 
+export interface PtrLookupResult {
+  hostnames: string[];
+  cache: 'hit' | 'miss';
+  resolvedAt: string;
+  durationMs: number;
+}
+
 export interface DnsResolver {
   resolve(hostname: string, rrtype: string): Promise<unknown>;
+  reverse?(ip: string): Promise<string[]>;
   cancel?: () => void;
 }
 
@@ -75,10 +83,14 @@ type SettledCacheEntry = {
 
 const settledCache = new Map<string, SettledCacheEntry>();
 const pendingCache = new Map<string, Promise<DnsLookupResult>>();
+const ptrSettledCache = new Map<string, { result: PtrLookupResult; expiresAt: number }>();
+const ptrPendingCache = new Map<string, Promise<PtrLookupResult>>();
 
 export function clearDnsCache(): void {
   settledCache.clear();
   pendingCache.clear();
+  ptrSettledCache.clear();
+  ptrPendingCache.clear();
 }
 
 function envNumber(name: string, fallback: number, minimum: number): number {
@@ -327,5 +339,99 @@ export async function resolveRecords(
     },
   );
   pendingCache.set(normalized, promise);
+  return promise;
+}
+
+async function resolvePtrUncached(
+  ip: string,
+  injectedResolver: DnsResolver | undefined,
+): Promise<PtrLookupResult> {
+  const startedAt = Date.now();
+  const settings = config();
+  let resolver: DnsResolver;
+  try {
+    resolver = injectedResolver ?? new dns.Resolver();
+  } catch {
+    throw new DnsError('upstream_unavailable');
+  }
+  if (!resolver.reverse) throw new DnsError('upstream_unavailable');
+
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => {
+      resolver.cancel?.();
+      reject(new DnsError('upstream_timeout'));
+    }, settings.timeoutMs);
+  });
+  try {
+    const lookup = Promise.resolve().then(() => resolver.reverse!(ip));
+    const names = await Promise.race([lookup, timeout]);
+    const hostnames = [...new Set(
+      names
+        .map((name) => name.trim().toLowerCase().replace(/\.$/, ''))
+        .filter(Boolean),
+    )];
+    return {
+      hostnames,
+      cache: 'miss',
+      resolvedAt: new Date().toISOString(),
+      durationMs: Date.now() - startedAt,
+    };
+  } catch (error) {
+    if (error instanceof DnsError) throw error;
+    if (isExpectedMissing(error)) {
+      return {
+        hostnames: [],
+        cache: 'miss',
+        resolvedAt: new Date().toISOString(),
+        durationMs: Date.now() - startedAt,
+      };
+    }
+    throw new DnsError('upstream_unavailable');
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+export async function resolvePtr(
+  ip: string,
+  resolver?: DnsResolver,
+): Promise<PtrLookupResult> {
+  const normalized = normalizeIp(ip);
+  if (!isPublicIp(normalized)) throw new DnsError('invalid_input');
+  const now = Date.now();
+  const pending = ptrPendingCache.get(normalized);
+  if (pending) {
+    return pending.then((result) => ({ ...result, cache: 'hit' }));
+  }
+  const existing = ptrSettledCache.get(normalized);
+  if (existing && existing.expiresAt > now) {
+    return Promise.resolve({ ...existing.result, cache: 'hit' });
+  }
+  if (existing) ptrSettledCache.delete(normalized);
+  const settings = config();
+  if (ptrPendingCache.size >= settings.cacheMax) {
+    throw new DnsError('upstream_unavailable');
+  }
+  const promise = resolvePtrUncached(normalized, resolver).then(
+    (result) => {
+      if (ptrPendingCache.get(normalized) === promise) ptrPendingCache.delete(normalized);
+      while (ptrSettledCache.size >= settings.cacheMax) {
+        const oldest = ptrSettledCache.keys().next().value;
+        if (oldest === undefined) break;
+        ptrSettledCache.delete(oldest);
+      }
+      ptrSettledCache.set(normalized, {
+        result,
+        expiresAt: Date.now() + settings.cacheTtlMs,
+      });
+      return result;
+    },
+    (error) => {
+      if (ptrPendingCache.get(normalized) === promise) ptrPendingCache.delete(normalized);
+      throw error;
+    },
+  );
+  ptrPendingCache.set(normalized, promise);
   return promise;
 }

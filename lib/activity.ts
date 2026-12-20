@@ -1,7 +1,7 @@
 import { getDb, activityRetentionCutoff as dbActivityRetentionCutoff, getRetentionDays, pruneActivity as dbPruneActivity } from './db';
 import { containerTimezone, localDayRange } from './admin-date';
 
-export type ActivityLookupType = 'page' | 'geo' | 'ip' | 'whois' | 'dns';
+export type ActivityLookupType = 'page' | 'geo' | 'ip' | 'whois' | 'dns' | 'ptr';
 export type ActivityChannel = 'ui' | 'api' | 'unknown';
 export type ActivityActor = 'browser' | 'bot' | 'unknown';
 export type ActivityOutcome = 'success' | 'partial';
@@ -70,7 +70,7 @@ export interface ActivityQueryResult {
   trend: ActivityBreakdown[];
 }
 
-const lookupTypes = new Set<ActivityLookupType>(['page', 'geo', 'ip', 'whois', 'dns']);
+const lookupTypes = new Set<ActivityLookupType>(['page', 'geo', 'ip', 'whois', 'dns', 'ptr']);
 const channels = new Set<ActivityChannel>(['ui', 'api', 'unknown']);
 const actors = new Set<ActivityActor>(['browser', 'bot', 'unknown']);
 const outcomes = new Set<ActivityOutcome>(['success', 'partial']);

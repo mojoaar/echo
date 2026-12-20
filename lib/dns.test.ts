@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   clearDnsCache,
+  DnsError,
   isPublicHostname,
   isValidHostname,
+  resolvePtr,
   resolveRecords,
   type DnsResolver,
 } from './dns';
@@ -297,5 +299,76 @@ describe('resolveRecords', () => {
 
     expect(evicted.cache).toBe('miss');
     expect(calls).toBe(36);
+  });
+});
+
+describe('resolvePtr', () => {
+  afterEach(() => {
+    clearDnsCache();
+    delete process.env.DNS_TIMEOUT_MS;
+  });
+
+  it('returns normalized, deduplicated PTR hostnames and caches them', async () => {
+    let calls = 0;
+    const resolver: DnsResolver = {
+      async resolve() { return []; },
+      async reverse() {
+        calls += 1;
+        return ['DNS.Google.', 'dns.google', ''];
+      },
+    };
+
+    const first = await resolvePtr('8.8.8.8', resolver);
+    expect(first.hostnames).toEqual(['dns.google']);
+    expect(first.cache).toBe('miss');
+    expect(calls).toBe(1);
+
+    const second = await resolvePtr('8.8.8.8', resolver);
+    expect(second.hostnames).toEqual(['dns.google']);
+    expect(second.cache).toBe('hit');
+    expect(calls).toBe(1);
+  });
+
+  it('returns empty hostnames for expected missing PTR records', async () => {
+    const resolver: DnsResolver = {
+      async resolve() { return []; },
+      async reverse() { throw new Error('ENOTFOUND'); },
+    };
+
+    const result = await resolvePtr('1.1.1.1', resolver);
+    expect(result.hostnames).toEqual([]);
+  });
+
+  it('rejects invalid and non-public IPs', async () => {
+    const resolver: DnsResolver = {
+      async resolve() { return []; },
+      async reverse() { return []; },
+    };
+
+    await expect(resolvePtr('not-an-ip', resolver)).rejects.toMatchObject({ code: 'invalid_input' });
+    await expect(resolvePtr('192.168.1.1', resolver)).rejects.toMatchObject({ code: 'invalid_input' });
+    await expect(resolvePtr('2001:db8::1', resolver)).rejects.toBeInstanceOf(DnsError);
+  });
+
+  it('times out and cancels the resolver', async () => {
+    process.env.DNS_TIMEOUT_MS = '5';
+    const cancel = vi.fn();
+    const resolver: DnsResolver = {
+      async resolve() { return []; },
+      reverse() { return new Promise(() => {}); },
+      cancel,
+    };
+
+    await expect(resolvePtr('8.8.8.8', resolver)).rejects.toMatchObject({ code: 'upstream_timeout' });
+    expect(cancel).toHaveBeenCalled();
+  });
+
+  it('maps unexpected resolver failures to upstream_unavailable', async () => {
+    const resolver: DnsResolver = {
+      async resolve() { return []; },
+      async reverse() { throw new Error('ESERVFAIL'); },
+    };
+
+    await expect(resolvePtr('8.8.8.8', resolver)).rejects.toMatchObject({ code: 'upstream_unavailable' });
   });
 });

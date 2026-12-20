@@ -76,6 +76,7 @@ export default function DocsPage() {
           <a className="docs-nav-link" href="#api-json">/api/json</a>
           <a className="docs-nav-link" href="#api-whois">/api/whois</a>
           <a className="docs-nav-link" href="#api-dns">/api/dns</a>
+          <a className="docs-nav-link" href="#api-ptr">/api/ptr</a>
           <a className="docs-nav-link" href="#api-history">/api/history</a>
           <a className="docs-nav-link" href="#api-stats">/api/stats</a>
           <a className="docs-nav-link" href="#api-health">/api/health</a>
@@ -113,6 +114,7 @@ export default function DocsPage() {
             <li>Shows your public IP and geo information from a bundled database</li>
             <li>Looks up any IP via <code>?ip=</code> on the home page or the API</li>
             <li>Resolves forward DNS records (A, AAAA, CNAME, MX, NS, TXT, SOA, SRV, CAA)</li>
+            <li>Resolves reverse DNS (PTR) hostnames for public IPs</li>
             <li>Queries WHOIS/RDAP registration and ASN data on demand</li>
             <li>Runs an optional IPv4/IPv6 connectivity diagnostic from your browser</li>
             <li>Logs aggregate lookup statistics — never raw visitor IPs publicly</li>
@@ -203,6 +205,7 @@ export default function DocsPage() {
               <tr><td>/api/history</td><td>30</td></tr>
               <tr><td>/api/whois</td><td>10</td></tr>
               <tr><td>/api/dns</td><td>10</td></tr>
+              <tr><td>/api/ptr</td><td>10</td></tr>
               <tr><td>/api/stats (auth)</td><td>5</td></tr>
               <tr><td>/api/health?readiness=1 (auth)</td><td>10</td></tr>
             </tbody>
@@ -284,6 +287,17 @@ export default function DocsPage() {
 }`}</Code>
           </Endpoint>
 
+          <Endpoint id="api-ptr" method="GET" path="/api/ptr" desc="Returns PTR hostnames for a public ?ip= with cache metadata.">
+            <Code>{`curl "${siteUrl}/api/ptr?ip=8.8.8.8"`}</Code>
+            <Code>{`{
+  "ip": "8.8.8.8",
+  "hostnames": ["dns.google"],
+  "cache": "miss",
+  "resolvedAt": "2026-12-20T10:00:00.000Z",
+  "durationMs": 12
+}`}</Code>
+          </Endpoint>
+
           <Endpoint id="api-history" method="GET" path="/api/history" desc="Returns aggregate lookup statistics: totals and top countries, never raw IPs.">
             <Code>{`curl ${siteUrl}/api/history`}</Code>
             <Code>{`{
@@ -337,7 +351,7 @@ export default function DocsPage() {
               <tr><td>TZ</td><td>Europe/Copenhagen</td><td>Container timezone for logs and admin timestamps</td></tr>
               <tr><td>RATE_LIMIT_MAX</td><td>30</td><td>Legacy global fallback for request budget per window</td></tr>
               <tr><td>RATE_LIMIT_WINDOW_MS</td><td>60000</td><td>Legacy global fallback window</td></tr>
-              <tr><td>RATE_LIMIT_&lt;ENDPOINT&gt;_MAX</td><td>ip 60, json 30, history 30, whois 10, dns 10, stats-auth 5, health-auth 10</td><td>Per-endpoint budget</td></tr>
+              <tr><td>RATE_LIMIT_&lt;ENDPOINT&gt;_MAX</td><td>ip 60, json 30, history 30, whois 10, dns 10, ptr 10, stats-auth 5, health-auth 10</td><td>Per-endpoint budget</td></tr>
               <tr><td>RATE_LIMIT_&lt;ENDPOINT&gt;_WINDOW_MS</td><td>60000</td><td>Per-endpoint window</td></tr>
               <tr><td>DNS_TIMEOUT_MS</td><td>6000</td><td>Overall DNS resolution deadline</td></tr>
               <tr><td>DNS_MAX_CONCURRENCY</td><td>2</td><td>Concurrent resolver jobs</td></tr>

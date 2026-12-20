@@ -151,7 +151,7 @@ export default function AdminControls({ today, timezone, initialActivity, initia
         <div className="admin-control-grid">
           <label>From<input type="date" value={from} max={today} onChange={(event) => { setFrom(event.target.value); setPreset('custom'); }} /></label>
           <label>To<input type="date" value={to} max={today} onChange={(event) => { setTo(event.target.value); setPreset('custom'); }} /></label>
-          <label>Lookup type<select value={type} onChange={(event) => setType(event.target.value)}><option value="">All types</option><option value="page">page</option><option value="geo">geo</option><option value="ip">ip</option><option value="whois">whois</option><option value="dns">dns</option></select></label>
+          <label>Lookup type<select value={type} onChange={(event) => setType(event.target.value)}><option value="">All types</option><option value="page">page</option><option value="geo">geo</option><option value="ip">ip</option><option value="whois">whois</option><option value="dns">dns</option><option value="ptr">ptr</option></select></label>
           <label>Channel<select value={channel} onChange={(event) => setChannel(event.target.value)}><option value="">All channels</option><option value="ui">ui</option><option value="api">api</option><option value="unknown">unknown</option></select></label>
           <label>Actor<select value={actor} onChange={(event) => setActor(event.target.value)}><option value="">All actors</option><option value="browser">browser</option><option value="bot">bot</option><option value="unknown">unknown</option></select></label>
           <label>Country<input value={country} maxLength={2} placeholder="US" onChange={(event) => setCountry(event.target.value.toUpperCase())} /></label>
