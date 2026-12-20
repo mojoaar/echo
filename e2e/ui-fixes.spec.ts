@@ -124,11 +124,12 @@ test('loads PTR hostnames and shows the empty state', async ({ page }) => {
   });
   await page.goto('/?ip=8.8.8.8');
 
+  const ptr = page.getByRole('region', { name: 'PTR records' });
   await page.getByRole('button', { name: 'Load PTR records' }).click();
-  await expect(page.getByText('dns.google')).toBeVisible();
-  await expect(page.getByText('Fresh result')).toBeVisible();
+  await expect(ptr.getByText('dns.google')).toBeVisible();
+  await expect(ptr.getByText('Fresh result')).toBeVisible();
 
   await page.goto('/?ip=1.1.1.1');
   await page.getByRole('button', { name: 'Load PTR records' }).click();
-  await expect(page.getByText('No PTR records found for 1.1.1.1.')).toBeVisible();
+  await expect(ptr.getByText('No PTR records found for 1.1.1.1.')).toBeVisible();
 });

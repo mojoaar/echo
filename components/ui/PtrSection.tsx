@@ -60,7 +60,7 @@ export default function PtrSection({ ip }: { ip: string }) {
   }
 
   return (
-    <section className="ptr">
+    <section className="ptr" aria-label="PTR records">
       <div className="ptr-head">
         <h2 className="section-title">PTR records</h2>
         <button className="btn" type="button" onClick={load} disabled={loading}>
