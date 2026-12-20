@@ -665,6 +665,12 @@ footer a:hover {
   text-decoration: underline;
 }
 
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .theme-toggle {
   border: none;
   background: transparent;
@@ -675,11 +681,19 @@ footer a:hover {
   min-height: 44px;
   padding: 6px 8px;
   border-radius: 8px;
-  transition: color var(--transition);
+  transition: color var(--transition), opacity var(--transition);
 }
 
 .theme-toggle:hover {
   color: var(--accent);
+}
+
+.seasonal-toggle.is-off {
+  opacity: 0.45;
+}
+
+.seasonal-toggle.is-off:hover {
+  opacity: 1;
 }
 
 .modal-overlay {

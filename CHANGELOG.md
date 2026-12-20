@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A snowflake toggle next to the theme toggle turns the December hero effects off/on; it appears only in December, is hidden when reduced motion is preferred, and persists the choice in localStorage.
+
+### Fixed
+
+- Snowflakes use a dark slate color in light mode instead of white so they remain visible.
+
 ## [1.12.0] - 2026-12-20
 
 ### Added

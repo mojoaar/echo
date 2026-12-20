@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { seasonalEffectFor, type SeasonalEffect } from '@/lib/seasonal';
+import { useSeasonalEffectsEnabled } from './useSeasonalEffects';
 
 type Flake = {
   x: number;
@@ -39,7 +40,8 @@ export default function SeasonalEffect({ active }: { active: boolean }) {
       window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
   const [finished, setFinished] = useState(false);
-  const effect = active && !reducedMotion && !finished ? clientEffect : null;
+  const effectsEnabled = useSeasonalEffectsEnabled();
+  const effect = active && effectsEnabled && !reducedMotion && !finished ? clientEffect : null;
 
   useEffect(() => {
     if (!effect) return;
@@ -108,6 +110,10 @@ export default function SeasonalEffect({ active }: { active: boolean }) {
 
     const drawSnow = (dt: number) => {
       ctx.clearRect(0, 0, width, height);
+      const flakeRgb =
+        document.documentElement.getAttribute('data-theme') === 'light'
+          ? '71, 85, 105'
+          : '255, 255, 255';
       for (const f of snowflakes) {
         f.y += f.speed * dt * 0.06;
         f.sway += f.swaySpeed * dt * 0.06;
@@ -117,7 +123,7 @@ export default function SeasonalEffect({ active }: { active: boolean }) {
         if (f.x > width + 10) f.x = -10;
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255,255,255,${f.alpha})`;
+        ctx.fillStyle = `rgba(${flakeRgb},${f.alpha})`;
         ctx.fill();
       }
     };

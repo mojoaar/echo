@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import SeasonalToggle from '@/components/ui/SeasonalToggle';
 import ThemeToggle from '@/components/ui/ThemeToggle';
 
 export default function SiteHeader() {
@@ -9,7 +10,10 @@ export default function SiteHeader() {
         <span className="brand-name">echo</span>
         <span className="brand-tag">what the internet sees when you connect</span>
       </Link>
-      <ThemeToggle />
+      <div className="topbar-actions">
+        <SeasonalToggle />
+        <ThemeToggle />
+      </div>
     </header>
   );
 }
