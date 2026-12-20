@@ -116,6 +116,7 @@ jobs:
           format: cyclonedx-json
           artifact-name: echo-sbom.cdx.json
           output-file: echo-sbom.cdx.json
+          upload-release-assets: false
       - uses: actions/upload-artifact@v7
         with:
           name: echo-sbom

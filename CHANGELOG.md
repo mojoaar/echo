@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The container SBOM step no longer tries to attach the SBOM to a GitHub Release from the read-only container job; it remains a workflow artifact.
 - Homepage falls back to empty statistics instead of crashing when the database read fails.
 - The map modal browser test stubs the self-hosted Leaflet assets instead of the removed unpkg URLs.
 
