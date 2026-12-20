@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.10.1] - 2026-12-20
+
 ### Added
 
 - Playwright coverage for the service worker offline fallback and unit coverage for the 30-second homepage statistics cache.
