@@ -13,6 +13,7 @@ async function stubOptionalLookups(page: Page) {
         resolvedAt: '2026-08-19T20:15:03',
         durationMs: 12,
         partial: false,
+        dnssec: { status: 'secure', validated: true, ds: ['20326 8 2 abc'], dnskey: [] },
       }),
     });
   });

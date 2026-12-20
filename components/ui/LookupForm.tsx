@@ -3,9 +3,9 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { isValidIp } from '@/lib/validate';
 
-export default function LookupForm() {
+export default function LookupForm({ initialValue = '' }: { initialValue?: string }) {
   const router = useRouter();
-  const [value, setValue] = useState('');
+  const [value, setValue] = useState(initialValue);
   const [error, setError] = useState<string | null>(null);
 
   function submit(e: React.FormEvent) {

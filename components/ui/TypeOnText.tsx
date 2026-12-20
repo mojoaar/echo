@@ -26,6 +26,7 @@ export default function TypeOnText({ text }: { text: string }) {
     el.appendChild(cursor);
 
     let i = 0;
+    let cursorTimeout: number | null = null;
     const timer = window.setInterval(() => {
       if (i < text.length) {
         el.insertBefore(document.createTextNode(text[i]), cursor);
@@ -33,10 +34,13 @@ export default function TypeOnText({ text }: { text: string }) {
         return;
       }
       window.clearInterval(timer);
-      window.setTimeout(() => cursor.remove(), CURSOR_HOLD_MS);
+      cursorTimeout = window.setTimeout(() => cursor.remove(), CURSOR_HOLD_MS);
     }, CHAR_INTERVAL_MS);
 
-    return () => window.clearInterval(timer);
+    return () => {
+      window.clearInterval(timer);
+      if (cursorTimeout !== null) window.clearTimeout(cursorTimeout);
+    };
   }, [text]);
 
   return (

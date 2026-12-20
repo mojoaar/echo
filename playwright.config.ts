@@ -37,7 +37,7 @@ export default defineConfig({
     {
       name: 'desktop-chromium',
       use: { ...devices['Desktop Chrome'] },
-      testMatch: /home\.spec\.ts|api\.spec\.ts|docs\.spec\.ts|swagger\.spec\.ts/,
+      testMatch: /home\.spec\.ts|api\.spec\.ts|docs\.spec\.ts|swagger\.spec\.ts|ui-fixes\.spec\.ts/,
     },
     {
       name: 'offline-chromium',

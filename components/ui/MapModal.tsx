@@ -7,7 +7,10 @@ const LEAFLET_BASE = '/vendor/leaflet/1.9.4';
 
 type Leaflet = {
   map: (el: HTMLElement, opts: Record<string, unknown>) => { setView: (c: [number, number], z: number) => unknown; remove: () => void };
-  tileLayer: (url: string, opts: Record<string, unknown>) => { addTo: (map: unknown) => unknown };
+  tileLayer: (url: string, opts: Record<string, unknown>) => {
+    addTo: (map: unknown) => unknown;
+    on?: (event: string, fn: () => void) => unknown;
+  };
   divIcon: (opts: Record<string, unknown>) => unknown;
   marker: (c: [number, number], opts?: { icon?: unknown }) => { addTo: (map: unknown) => { bindPopup: (t: string) => { openPopup: () => unknown } } };
 };
@@ -84,11 +87,15 @@ export default function MapModal({ lat, lon, apiKey, onClose }: { lat: number; l
         const L = window.L;
         const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
         map = L.map(ref.current, { scrollWheelZoom: false }).setView([lat, lon], 11) as unknown as { remove: () => void; invalidateSize: () => void };
-        L.tileLayer(tileUrl(theme, apiKey), {
+        const layer = L.tileLayer(tileUrl(theme, apiKey), {
           attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
           subdomains: 'abcd',
           maxZoom: 19,
-        }).addTo(map);
+        });
+        layer.on?.('tileerror', () => {
+          if (!cancelled) setMapError(true);
+        });
+        layer.addTo(map);
         const icon = L.divIcon({
           className: 'map-pin-wrap',
           html: '<div class="map-pin"></div>',
@@ -113,6 +120,8 @@ export default function MapModal({ lat, lon, apiKey, onClose }: { lat: number; l
     const node = dialogRef.current;
     if (!node) return;
     const prevFocus = document.activeElement as HTMLElement | null;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     closeRef.current?.focus();
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Tab') return;
@@ -132,6 +141,7 @@ export default function MapModal({ lat, lon, apiKey, onClose }: { lat: number; l
     node.addEventListener('keydown', onKeyDown);
     return () => {
       node.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = prevOverflow;
       prevFocus?.focus();
     };
   }, []);

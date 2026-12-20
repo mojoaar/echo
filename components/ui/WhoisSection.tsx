@@ -1,20 +1,31 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { RdapResponse } from '@/lib/guards';
 import { isRdapResponse } from '@/lib/guards';
+import { rateLimitMessage } from '@/lib/http-messages';
 
 export default function WhoisSection({ ip }: { ip: string }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<RdapResponse | undefined>(undefined);
+  const controllerRef = useRef<AbortController | null>(null);
+
+  useEffect(() => () => controllerRef.current?.abort(), []);
 
   async function load() {
+    controllerRef.current?.abort();
+    const controller = new AbortController();
+    controllerRef.current = controller;
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/whois?ip=${encodeURIComponent(ip)}`, { headers: { accept: 'application/json' } });
+      const res = await fetch(`/api/whois?ip=${encodeURIComponent(ip)}`, {
+        headers: { accept: 'application/json' },
+        signal: controller.signal,
+      });
+      if (controller.signal.aborted) return;
       if (res.status === 429) {
-        setError('Rate limited. Try again shortly.');
+        setError(rateLimitMessage(res.headers.get('retry-after')));
         setData(undefined);
         return;
       }
@@ -31,10 +42,11 @@ export default function WhoisSection({ ip }: { ip: string }) {
       }
       setData(body);
     } catch {
+      if (controller.signal.aborted) return;
       setError('Could not load WHOIS data.');
       setData(undefined);
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) setLoading(false);
     }
   }
 

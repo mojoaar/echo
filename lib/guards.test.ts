@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   isDnsResponse,
   isIpInfo,
+  isPtrResponse,
   isRdapResponse,
   isStatsResponse,
 } from './guards';
@@ -19,6 +20,20 @@ const dnsResponse = {
     txt: ['v=spf1 -all'],
     caa: [],
   },
+  dnssec: {
+    status: 'secure',
+    validated: true,
+    ds: ['20326 8 2 E06D44B80B8F1D39A95C0B0D7C65D08458E880409BBC683457104237C7F8EC8D'],
+    dnskey: [],
+  },
+};
+
+const ptrResponse = {
+  ip: '8.8.8.8',
+  hostnames: ['dns.google'],
+  cache: 'miss',
+  resolvedAt: '2026-12-20T10:00:00.000Z',
+  durationMs: 12,
 };
 
 const rdapResponse = {
@@ -86,6 +101,19 @@ describe('runtime response guards', () => {
     expect(isDnsResponse({ ...dnsResponse, records: { ...dnsResponse.records, txt: undefined } })).toBe(
       false,
     );
+    expect(isDnsResponse({ ...dnsResponse, dnssec: undefined })).toBe(false);
+    expect(isDnsResponse({ ...dnsResponse, dnssec: { ...dnsResponse.dnssec, status: 'bogus' } })).toBe(false);
+    expect(isDnsResponse({ ...dnsResponse, dnssec: { ...dnsResponse.dnssec, validated: 'yes' } })).toBe(false);
+    expect(isDnsResponse({ ...dnsResponse, dnssec: { ...dnsResponse.dnssec, ds: '20326' } })).toBe(false);
+  });
+
+  it('accepts and rejects PTR payloads', () => {
+    expect(isPtrResponse({ ...ptrResponse, extra: true })).toBe(true);
+    expect(isPtrResponse({ ...ptrResponse, ip: 8 })).toBe(false);
+    expect(isPtrResponse({ ...ptrResponse, hostnames: 'dns.google' })).toBe(false);
+    expect(isPtrResponse({ ...ptrResponse, cache: 'stale' })).toBe(false);
+    expect(isPtrResponse({ ...ptrResponse, resolvedAt: 'not-a-date' })).toBe(false);
+    expect(isPtrResponse({ ...ptrResponse, durationMs: -1 })).toBe(false);
   });
 
   it('rejects RDAP payloads with malformed optional fields', () => {

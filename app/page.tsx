@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { headers } from 'next/headers';
 import { extractVisitorIp, normalizeIp } from '@/lib/ip';
 import { isValidIp } from '@/lib/validate';
@@ -12,6 +13,7 @@ import { MapTrigger } from '@/components/ui/MapModal';
 import FeedStats from '@/components/ui/FeedStats';
 import WhoisSection from '@/components/ui/WhoisSection';
 import DnsSection from '@/components/ui/DnsSection';
+import PtrSection from '@/components/ui/PtrSection';
 import TypeOnText from '@/components/ui/TypeOnText';
 import ConnectivitySection from '@/components/ui/ConnectivitySection';
 import SiteFooter from '@/components/ui/SiteFooter';
@@ -54,7 +56,12 @@ export async function generateMetadata({
   if (!isValidIp(normalized)) return {};
 
   const siteUrl = process.env.APP_URL || defaultSiteUrl;
-  const canonicalUrl = new URL(siteUrl);
+  let canonicalUrl: URL;
+  try {
+    canonicalUrl = new URL(siteUrl);
+  } catch {
+    canonicalUrl = new URL(defaultSiteUrl);
+  }
   canonicalUrl.pathname = '/';
   canonicalUrl.search = '';
   canonicalUrl.hash = '';
@@ -139,7 +146,8 @@ export default async function Page({
     logOperationalEvent({ category: 'database_read', endpoint: 'page', status: 'error', durationMs: 0 });
   }
 
-  const showsOwnIp = !target || !rawTarget;
+  const showsOwnIp = !rawTarget || !target;
+  const isExplicitLookup = Boolean(rawTarget && target);
 
   const jsonLd = [
     {
@@ -167,7 +175,7 @@ export default async function Page({
         <script
           key={index}
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(block) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(block).replace(/</g, '\\u003c') }}
         />
       ))}
       <SiteHeader />
@@ -177,18 +185,24 @@ export default async function Page({
           <p className="hero-label">{showsOwnIp ? 'Your IP address' : 'Lookup result'}</p>
           {info ? (
             <>
-              {info.isPrivate ? (
+              {info.isPrivate && showsOwnIp ? (
                 <h1 className="ip-hero">You are on a private network</h1>
               ) : (
                 <TypeOnText text={info.ip} />
               )}
+              {info.isPrivate && !showsOwnIp && (
+                <p className="hero-note muted">Private address — not publicly routable.</p>
+              )}
               <div className="hero-actions">
-                {!info.isPrivate && (
+                {(!info.isPrivate || !showsOwnIp) && (
                   <>
                     <CopyButton value={info.ip} label="Copy" />
                     <CopyButton value={JSON.stringify(info, null, 2)} label="Copy as JSON" />
                     <CopyLinkButton ip={info.ip} baseUrl={process.env.APP_URL || undefined} />
                   </>
+                )}
+                {isExplicitLookup && (
+                  <Link className="btn" href="/">Use my IP</Link>
                 )}
                 <RefreshButton />
               </div>
@@ -199,7 +213,7 @@ export default async function Page({
           {error && <p className="error">{error}</p>}
         </section>
 
-        <LookupForm />
+        <LookupForm key={target ?? 'own'} initialValue={target ?? ''} />
 
         <section className="cards" aria-label="Lookup details">
           <InfoCard
@@ -237,7 +251,8 @@ export default async function Page({
           <InfoCard label="Hostname" value={info?.hostname ?? null} />
         </section>
 
-        {info && !info.isPrivate ? <WhoisSection ip={info.ip} /> : null}
+        {info && !info.isPrivate ? <WhoisSection key={`whois-${info.ip}`} ip={info.ip} /> : null}
+        {info && !info.isPrivate ? <PtrSection key={`ptr-${info.ip}`} ip={info.ip} /> : null}
 
         <DnsSection />
 

@@ -22,6 +22,7 @@ test('DNS error and partial states are deterministic through route interception'
           resolvedAt: '2026-08-19T12:00:00.000Z',
           durationMs: 3,
           partial: true,
+          dnssec: { status: 'unknown', validated: false, ds: [], dnskey: [] },
         }),
       });
       return;

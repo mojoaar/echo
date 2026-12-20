@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export type ConnectivityState = 'not_configured' | 'reachable' | 'unreachable' | 'timeout';
 
@@ -64,17 +64,26 @@ export default function ConnectivitySection({ ipv4Url, ipv6Url }: ConnectivitySe
   });
   const [loading, setLoading] = useState(false);
   const [hasRun, setHasRun] = useState(false);
+  const mounted = useRef(true);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   async function runProbes() {
     setLoading(true);
     await Promise.all([
       probeConnectivity(ipv4Url).then((result) => {
-        setResults((current) => ({ ...current, ipv4: result }));
+        if (mounted.current) setResults((current) => ({ ...current, ipv4: result }));
       }),
       probeConnectivity(ipv6Url).then((result) => {
-        setResults((current) => ({ ...current, ipv6: result }));
+        if (mounted.current) setResults((current) => ({ ...current, ipv6: result }));
       }),
     ]);
+    if (!mounted.current) return;
     setHasRun(true);
     setLoading(false);
   }

@@ -1,3 +1,9 @@
+export interface DnssecInfo {
+  status: 'secure' | 'insecure' | 'unknown';
+  validated: boolean;
+  ds: string[];
+  dnskey: string[];
+}
 export interface DnsResponse {
   name: string;
   records: {
@@ -11,6 +17,14 @@ export interface DnsResponse {
     txt: string[];
     caa: string[];
   };
+  dnssec: DnssecInfo;
+}
+export interface PtrResponse {
+  ip: string;
+  hostnames: string[];
+  cache: 'hit' | 'miss';
+  resolvedAt: string;
+  durationMs: number;
 }
 export interface RdapInfoResponse {
   handle: string | null;
@@ -104,10 +118,39 @@ function isAbuse(value: unknown): value is { email: string | null; phone: string
   );
 }
 
+function isDnssecInfo(value: unknown): value is DnssecInfo {
+  if (!isRecord(value)) return false;
+  return (
+    (value.status === 'secure' || value.status === 'insecure' || value.status === 'unknown') &&
+    typeof value.validated === 'boolean' &&
+    isStringArray(value.ds) &&
+    isStringArray(value.dnskey)
+  );
+}
+
+function isLookupMetadata(value: RecordValue): boolean {
+  return (
+    (value.cache === 'hit' || value.cache === 'miss') &&
+    typeof value.resolvedAt === 'string' &&
+    Number.isFinite(Date.parse(value.resolvedAt)) &&
+    typeof value.durationMs === 'number' &&
+    Number.isFinite(value.durationMs) &&
+    value.durationMs >= 0
+  );
+}
+
 export function isDnsResponse(value: unknown): value is DnsResponse {
   if (!isRecord(value) || typeof value.name !== 'string' || !isRecord(value.records)) return false;
   const records = value.records;
-  return ['a', 'aaaa', 'cname', 'mx', 'ns', 'soa', 'srv', 'txt', 'caa'].every((key) => isStringArray(records[key]));
+  return (
+    ['a', 'aaaa', 'cname', 'mx', 'ns', 'soa', 'srv', 'txt', 'caa'].every((key) => isStringArray(records[key])) &&
+    isDnssecInfo(value.dnssec)
+  );
+}
+
+export function isPtrResponse(value: unknown): value is PtrResponse {
+  if (!isRecord(value) || typeof value.ip !== 'string' || !isStringArray(value.hostnames)) return false;
+  return isLookupMetadata(value);
 }
 function isRdapInfoResponse(value: unknown): value is RdapInfoResponse {
   if (!isRecord(value)) return false;

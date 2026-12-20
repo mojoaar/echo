@@ -373,11 +373,13 @@ a.brand:hover .brand-name {
   font-size: 0.68rem;
 }
 
-.whois {
+.whois,
+.ptr {
   margin-top: 40px;
 }
 
-.whois-head {
+.whois-head,
+.ptr-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -385,8 +387,65 @@ a.brand:hover .brand-name {
   margin-bottom: 12px;
 }
 
-.whois-head .section-title {
+.whois-head .section-title,
+.ptr-head .section-title {
   margin-bottom: 0;
+}
+
+.ptr-values {
+  padding: 8px 14px;
+}
+
+.hero-note {
+  font-size: 0.82rem;
+  margin-top: 8px;
+}
+
+.dnssec {
+  margin-top: 14px;
+  padding: 10px 12px;
+}
+
+.dnssec-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.dnssec-status {
+  font-size: 0.85rem;
+}
+
+.dnssec-secure {
+  color: var(--green);
+}
+
+.dnssec-insecure,
+.dnssec-unknown {
+  color: var(--muted);
+}
+
+.dnssec-validated {
+  font-size: 0.72rem;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+
+.dnssec-details {
+  margin-top: 10px;
+  font-size: 0.8rem;
+}
+
+.dnssec-details summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.dnssec-details .dns-values {
+  margin-top: 8px;
 }
 
 .whois-hint {
