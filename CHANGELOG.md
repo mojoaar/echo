@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-20
+
 ### Added
 
 - Main page hero now plays snowfall throughout December and a one-shot fireworks burst on December 31 after the IP finishes loading, respecting reduced-motion preferences.
