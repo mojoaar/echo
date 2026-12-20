@@ -375,6 +375,19 @@ describe('admin controls and data states', () => {
     expect(html).toContain('4.0 KB');
   });
 
+  it('sorts descending history chronologically before charting', () => {
+    const history = [
+      { ts: 1_700_000_300_000, cpuPercent: 5, memoryUsedBytes: 4096, memoryLimitBytes: null, dataUsedBytes: 8192, databaseBytes: null, walBytes: null, shmBytes: null, otherDataBytes: null, lookupRows: null, activityRows: null, uptimeSeconds: null, localTs: null, imageSizeBytes: null, networkIngressBps: 2048, networkEgressBps: 4096 },
+      { ts: 1_700_000_000_000, cpuPercent: 1, memoryUsedBytes: 2048, memoryLimitBytes: null, dataUsedBytes: 4096, databaseBytes: null, walBytes: null, shmBytes: null, otherDataBytes: null, lookupRows: null, activityRows: null, uptimeSeconds: null, localTs: null, imageSizeBytes: null, networkIngressBps: 1024, networkEgressBps: 2048 },
+    ];
+    const html = renderToStaticMarkup(
+      createElement(ResourceCharts, { history, timezone: 'UTC' }),
+    );
+
+    expect(html).toContain('now 4.0 KB · peak 4.0 KB · min 2.0 KB');
+    expect(html).toContain('now 5% · peak 5% · min 1%');
+  });
+
   it('shows the empty sample message on trend charts without history', () => {
     const html = renderToStaticMarkup(
       createElement(ResourceCharts, { history: [], timezone: 'UTC' }),

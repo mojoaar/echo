@@ -22,6 +22,16 @@ export async function OPTIONS() {
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
+  const key = extractVisitorIp(request.headers) ?? 'anonymous';
+  const rate = getRateLimiter('whois').allow(key);
+  if (!rate.allowed) {
+    return apiError(
+      429,
+      'rate limit exceeded',
+      'rate_limited',
+      withRateHeaders(corsHeaders, rate),
+    );
+  }
   if (url.searchParams.getAll('ip').length > 1) {
     return apiError(400, 'invalid ip address', 'invalid_input', corsHeaders);
   }
@@ -32,16 +42,6 @@ export async function GET(request: Request) {
   const ip = raw ? normalizeIp(raw) : extractVisitorIp(request.headers);
   if (!ip) {
     return apiError(400, 'could not determine ip', 'invalid_input', corsHeaders);
-  }
-  const key = extractVisitorIp(request.headers) ?? 'anonymous';
-  const rate = getRateLimiter('whois').allow(key);
-  if (!rate.allowed) {
-    return apiError(
-      429,
-      'rate limit exceeded',
-      'rate_limited',
-      withRateHeaders(corsHeaders, rate),
-    );
   }
   const ipData = await fetchRdap(ip);
   const asnRecord = createReaders().asn?.get(ip) as AsnRecord | null | undefined;

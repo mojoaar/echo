@@ -64,13 +64,14 @@ function Chart({ label, chartPoints, legend, yTop, yBottom, xStart, xEnd }: { la
 }
 
 export default function ResourceCharts({ history, timezone }: ResourceChartsProps) {
-  const firstTs = history.length ? history[0].ts : null;
-  const lastTs = history.length ? history[history.length - 1].ts : null;
-  const memory = axisBounds(history, 'memoryUsedBytes');
-  const data = axisBounds(history, 'dataUsedBytes');
-  const cpu = axisBounds(history, 'cpuPercent');
-  const networkIngress = axisBounds(history, 'networkIngressBps');
-  const networkEgress = axisBounds(history, 'networkEgressBps');
+  const ordered = [...history].sort((a, b) => a.ts - b.ts);
+  const firstTs = ordered.length ? ordered[0].ts : null;
+  const lastTs = ordered.length ? ordered[ordered.length - 1].ts : null;
+  const memory = axisBounds(ordered, 'memoryUsedBytes');
+  const data = axisBounds(ordered, 'dataUsedBytes');
+  const cpu = axisBounds(ordered, 'cpuPercent');
+  const networkIngress = axisBounds(ordered, 'networkIngressBps');
+  const networkEgress = axisBounds(ordered, 'networkEgressBps');
   const xStart = firstTs !== null ? timestamp(firstTs, timezone) : '';
   const xEnd = lastTs !== null ? timestamp(lastTs, timezone) : '';
   return (
@@ -83,11 +84,11 @@ export default function ResourceCharts({ history, timezone }: ResourceChartsProp
         <p className="admin-note">Up to 30 days of five-minute samples.</p>
       </div>
       <div className="admin-charts">
-        <Chart label="Memory" chartPoints={points(history, 'memoryUsedBytes')} legend={summary(history, 'memoryUsedBytes')} yTop={memory.top} yBottom={memory.bottom} xStart={xStart} xEnd={xEnd} />
-        <Chart label="/data" chartPoints={points(history, 'dataUsedBytes')} legend={summary(history, 'dataUsedBytes')} yTop={data.top} yBottom={data.bottom} xStart={xStart} xEnd={xEnd} />
-        <Chart label="CPU" chartPoints={points(history, 'cpuPercent')} legend={summary(history, 'cpuPercent')} yTop={cpu.top} yBottom={cpu.bottom} xStart={xStart} xEnd={xEnd} />
-        <Chart label="Network ingress" chartPoints={points(history, 'networkIngressBps')} legend={summary(history, 'networkIngressBps')} yTop={networkIngress.top} yBottom={networkIngress.bottom} xStart={xStart} xEnd={xEnd} />
-        <Chart label="Network egress" chartPoints={points(history, 'networkEgressBps')} legend={summary(history, 'networkEgressBps')} yTop={networkEgress.top} yBottom={networkEgress.bottom} xStart={xStart} xEnd={xEnd} />
+        <Chart label="Memory" chartPoints={points(ordered, 'memoryUsedBytes')} legend={summary(ordered, 'memoryUsedBytes')} yTop={memory.top} yBottom={memory.bottom} xStart={xStart} xEnd={xEnd} />
+        <Chart label="/data" chartPoints={points(ordered, 'dataUsedBytes')} legend={summary(ordered, 'dataUsedBytes')} yTop={data.top} yBottom={data.bottom} xStart={xStart} xEnd={xEnd} />
+        <Chart label="CPU" chartPoints={points(ordered, 'cpuPercent')} legend={summary(ordered, 'cpuPercent')} yTop={cpu.top} yBottom={cpu.bottom} xStart={xStart} xEnd={xEnd} />
+        <Chart label="Network ingress" chartPoints={points(ordered, 'networkIngressBps')} legend={summary(ordered, 'networkIngressBps')} yTop={networkIngress.top} yBottom={networkIngress.bottom} xStart={xStart} xEnd={xEnd} />
+        <Chart label="Network egress" chartPoints={points(ordered, 'networkEgressBps')} legend={summary(ordered, 'networkEgressBps')} yTop={networkEgress.top} yBottom={networkEgress.bottom} xStart={xStart} xEnd={xEnd} />
       </div>
     </section>
   );

@@ -107,10 +107,8 @@ export function getRetentionDays(): number {
 }
 
 export function isDbReady(): boolean {
-  if (!db?.open) return false;
   try {
-    db.prepare('SELECT 1').get();
-    return true;
+    return getDb().open;
   } catch {
     return false;
   }

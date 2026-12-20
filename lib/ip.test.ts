@@ -33,6 +33,17 @@ describe('extractVisitorIp', () => {
     const headers = new Headers({ 'x-forwarded-for': 'not-an-ip' });
     expect(extractVisitorIp(headers)).toBeNull();
   });
+  it('ignores forwarded headers when TRUST_PROXY is not enabled', () => {
+    const previous = process.env.TRUST_PROXY;
+    delete process.env.TRUST_PROXY;
+    try {
+      const headers = new Headers({ 'x-real-ip': '1.1.1.1', 'x-forwarded-for': '8.8.8.8' });
+      expect(extractVisitorIp(headers)).toBeNull();
+    } finally {
+      if (previous === undefined) delete process.env.TRUST_PROXY;
+      else process.env.TRUST_PROXY = previous;
+    }
+  });
 });
 
 describe('normalizeIp', () => {
@@ -71,6 +82,16 @@ describe('classifyIp', () => {
   it('treats public addresses as public', () => {
     expect(classifyIp('8.8.8.8')).toBe('public');
     expect(classifyIp('2001:4860:4860::8888')).toBe('public');
+    expect(classifyIp('::abcd')).toBe('reserved');
+  });
+  it('classifies documentation, benchmark, and mapped ranges as reserved or mapped', () => {
+    expect(classifyIp('192.0.2.1')).toBe('reserved');
+    expect(classifyIp('198.18.0.1')).toBe('reserved');
+    expect(classifyIp('198.51.100.4')).toBe('reserved');
+    expect(classifyIp('203.0.113.7')).toBe('reserved');
+    expect(classifyIp('2001:db8::1')).toBe('reserved');
+    expect(classifyIp('::ffff:8.8.8.8')).toBe('public');
+    expect(classifyIp('::ffff:10.0.0.1')).toBe('private');
   });
   it('treats CGNAT and reserved ranges as private/reserved', () => {
     expect(classifyIp('100.64.0.1')).toBe('private');

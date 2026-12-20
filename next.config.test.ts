@@ -27,10 +27,7 @@ describe('security headers', () => {
 
     expect(csp).toContain(`script-src 'self' 'sha256-${themeHash}'`);
     expect(csp).not.toContain("script-src 'self' 'unsafe-inline'");
-    expect(csp).toContain('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js');
-    expect(csp).toContain('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css');
     expect(csp).not.toMatch(/(?:script-src|style-src)[^;]*\bhttps:\/\/unpkg\.com(?:\s|;|$)/);
-    expect(csp).not.toMatch(/(?:script-src|style-src)[^;]*https:\/\/unpkg\.com\s/);
 
     expect(csp).toContain("img-src 'self'");
     expect(csp).not.toMatch(/img-src[^;]*(?:data:|blob:|https:\/\/\*\.basemaps\.cartocdn\.com)/);
@@ -39,8 +36,8 @@ describe('security headers', () => {
     }
 
     const mapModal = readFileSync(new URL('./components/ui/MapModal.tsx', import.meta.url), 'utf8');
-    expect(mapModal).toContain("const LEAFLET_VERSION = '1.9.4'");
-    expect(mapModal).toContain("const LEAFLET_ORIGIN = 'https://unpkg.com'");
+    expect(mapModal).toContain("const LEAFLET_BASE = '/vendor/leaflet/1.9.4'");
+    expect(mapModal).not.toContain('unpkg.com');
   });
 
   it('keeps required restrictions and analytics connectivity', async () => {

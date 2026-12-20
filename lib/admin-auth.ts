@@ -6,8 +6,14 @@ export const ADMIN_SESSION_COOKIE = 'echo_admin_session';
 const revokedSessions = new Map<string, number>();
 
 function adminToken(): string | undefined {
-  const token = process.env.ADMIN_TOKEN;
+  const token = process.env.ADMIN_TOKEN?.trim();
   return token ? token : undefined;
+}
+
+function adminCookieSecure(): boolean {
+  const appUrl = process.env.APP_URL?.trim();
+  if (appUrl) return appUrl.startsWith('https://');
+  return true;
 }
 
 function sessionTtlSeconds(): number {
@@ -108,12 +114,12 @@ export function revokeAdminSession(value: string): void {
 
 export function adminCookieOptions(maxAge: number): {
   httpOnly: true;
-  secure: true;
+  secure: boolean;
   sameSite: 'strict';
   path: '/';
   maxAge: number;
 } {
-  return { httpOnly: true, secure: true, sameSite: 'strict', path: '/', maxAge };
+  return { httpOnly: true, secure: adminCookieSecure(), sameSite: 'strict', path: '/', maxAge };
 }
 
 export function adminSessionTtlSeconds(): number {

@@ -111,7 +111,9 @@ function cpuMeasurement(nowMs: number): number | null {
   })();
   const quota = v2Quota?.quota ?? readNumber(join(root, 'cpu', 'cpu.cfs_quota_us'));
   const period = v2Quota?.period ?? readNumber(join(root, 'cpu', 'cpu.cfs_period_us'));
-  const cpuCapacity = quota !== null && period !== null && period > 0 ? quota / period : 1;
+  const effectiveQuota = quota !== null && Number.isFinite(quota) && quota > 0 ? quota : null;
+  const effectivePeriod = period !== null && Number.isFinite(period) && period > 0 ? period : null;
+  const cpuCapacity = effectiveQuota !== null && effectivePeriod !== null ? effectiveQuota / effectivePeriod : 1;
   const percent = (usageMicros / elapsedMicros / cpuCapacity) * 100;
   return Number.isFinite(percent) ? Math.round(percent * 100) / 100 : null;
 }
@@ -200,12 +202,13 @@ function dataMeasurement(): Pick<ResourceSampleInput, 'dataUsedBytes' | 'databas
   const componentPaths = [databasePath, `${databasePath}-wal`, `${databasePath}-shm`];
   const dataComponents = componentPaths.filter((path) => isRealPathInData(root, path));
   const dataComponentBytes = dataComponents.reduce((total, path) => total + fileSize(path), 0);
+  const dataUsedBytes = directorySize(root);
   return {
-    dataUsedBytes: directorySize(root),
+    dataUsedBytes,
     databaseBytes,
     walBytes,
     shmBytes,
-    otherDataBytes: Math.max(0, directorySize(root) - dataComponentBytes),
+    otherDataBytes: Math.max(0, dataUsedBytes - dataComponentBytes),
   };
 }
 

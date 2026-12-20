@@ -102,12 +102,13 @@ export function containerDate(timestamp = Date.now()): string {
 export function adminDateRange(url: URL, maxDays: number): AdminDateRange | null {
   const now = Date.now();
   const today = containerDate(now);
-  const earliest = shiftDate(today, -maxDays);
+  const span = Math.max(1, Math.floor(maxDays));
+  const earliest = shiftDate(today, -(span - 1));
   const fromValue = url.searchParams.get('from');
   const toValue = url.searchParams.get('to');
   const fromDate = parseDateValue(fromValue) ?? (fromValue === null ? earliest : null);
   const toDate = parseDateValue(toValue) ?? (toValue === null ? today : null);
-  if (!fromDate || !toDate || fromDate < earliest || fromDate > today || toDate > today || fromDate > toDate || dateDifference(fromDate, toDate) > maxDays) return null;
+  if (!fromDate || !toDate || fromDate < earliest || fromDate > today || toDate > today || fromDate > toDate || dateDifference(fromDate, toDate) > span - 1) return null;
 
   const from = localMidnight(fromDate);
   const end = localMidnight(shiftDate(toDate, 1));

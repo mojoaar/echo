@@ -115,13 +115,24 @@ describe('admin authentication', () => {
   });
 
   it('returns restrictive root-scoped cookie options', () => {
-    expect(adminCookieOptions(3600)).toEqual({
-      httpOnly: true,
-      secure: true,
-      sameSite: 'strict',
-      path: '/',
-      maxAge: 3600,
-    });
+    const previousAppUrl = process.env.APP_URL;
+    delete process.env.APP_URL;
+    try {
+      expect(adminCookieOptions(3600)).toEqual({
+        httpOnly: true,
+        secure: true,
+        sameSite: 'strict',
+        path: '/',
+        maxAge: 3600,
+      });
+      process.env.APP_URL = 'http://localhost:3000';
+      expect(adminCookieOptions(3600).secure).toBe(false);
+      process.env.APP_URL = 'https://echo.example';
+      expect(adminCookieOptions(3600).secure).toBe(true);
+    } finally {
+      if (previousAppUrl === undefined) delete process.env.APP_URL;
+      else process.env.APP_URL = previousAppUrl;
+    }
   });
 
   it('provides indistinguishable no-store not-found responses', async () => {

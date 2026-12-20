@@ -7,9 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Admin resource trend charts sort samples chronologically, so "now" shows the newest sample and the x-axis runs oldest to newest.
+- Admin session cookies are marked `Secure` only when `APP_URL` uses HTTPS (or in production without an explicit URL), so local HTTP admin login works.
+- Leaflet assets are self-hosted instead of loaded from unpkg; docs page is statically rendered and documents the current API payloads and `TRUST_PROXY`.
+- Homepage lookup aggregate statistics are cached for 30 seconds.
+
 ### Fixed
 
 - MMDB downloads use the current month (falling back to the previous month when not yet published) instead of a pinned month that disappears from db-ip, and no longer crash with `ReferenceError: reject is not defined` on download errors.
+- Service worker caches static assets and serves an offline page for navigations when the network is unavailable.
+- `isDbReady()` initializes the database on first readiness check instead of reporting not ready until another request opens it.
+- Reverse DNS/WHOIS cache pressure or resolver failures no longer fail page/API lookups; CAA records with non-`issue` fields normalize without empty values.
+- IPv4-embedded IPv6 addresses validate, and IPv6/IPv4 documentation, benchmark and mapped ranges classify correctly.
+- Admin logout ignores malformed session cookies; admin date ranges enforce the configured day count inclusively without an extra day.
+- CPU sampling treats cgroup quotas of zero or less as unlimited; data volume is scanned once per sample.
+- `/api/json` and `/api/whois` rate limit before input validation; failed readiness-token checks are rate limited.
+
+### Security
+
+- Forwarded client IP headers (`X-Real-IP`, `X-Forwarded-For`) are only trusted when `TRUST_PROXY=1`; Docker Compose binds port 3100 to loopback and sets `TRUST_PROXY=1` for the local reverse proxy.
 
 ## [1.9.1] - 2026-09-01
 

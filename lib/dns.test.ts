@@ -87,6 +87,19 @@ describe('resolveRecords', () => {
     expect(result.partial).toBe(false);
   });
 
+  it('normalizes CAA records that omit the issue field', async () => {
+    const result = await resolveRecords('caa.example.com', stubResolver({
+      CAA: [
+        { critical: false, issuewild: 'letsencrypt.org' },
+        { critical: true, iodef: 'mailto:security@example.com' },
+      ],
+    }));
+    expect(result.records.caa).toEqual([
+      'issuewild=letsencrypt.org',
+      '[critical] iodef=mailto:security@example.com',
+    ]);
+  });
+
   it('returns empty arrays for missing or failing types', async () => {
     const result = await resolveRecords('example.com', stubResolver({}));
     expect(result.records).toEqual({ a: [], aaaa: [], cname: [], mx: [], ns: [], soa: [], srv: [], txt: [], caa: [] });

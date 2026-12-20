@@ -212,7 +212,11 @@ export async function lookupInfo(
 
   if (opts.hostname) {
     const resolver = opts.hostnameResolver ?? cachedResolveHostname.get;
-    info.hostname = await resolver(normalized);
+    try {
+      info.hostname = await resolver(normalized);
+    } catch {
+      info.hostname = null;
+    }
   }
   return info;
 }

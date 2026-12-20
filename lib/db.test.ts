@@ -190,7 +190,8 @@ describe('sqlite lookup log', () => {
     process.env.DB_PATH = dbPath;
 
     expect(pruneActivity(now)).toBe(0);
-    expect(isDbReady()).toBe(false);
+    expect(isDbReady()).toBe(true);
+    closeDb();
 
     initDb(dbPath);
   });

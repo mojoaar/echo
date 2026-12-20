@@ -12,11 +12,12 @@ services:
       - no-new-privileges:true
     pids_limit: 256
     ports:
-      - "3100:3000"
+      - "127.0.0.1:3100:3000"
     volumes:
       - echo-data:/data
     environment:
       TZ: ${TZ:-Europe/Copenhagen}
+      TRUST_PROXY: ${TRUST_PROXY:-1}
       APP_URL: ${APP_URL:-https://echo.johansen.foo}
       CONNECTIVITY_IPV4_URL: ${CONNECTIVITY_IPV4_URL:-}
       CONNECTIVITY_IPV6_URL: ${CONNECTIVITY_IPV6_URL:-}
@@ -39,6 +40,8 @@ services:
       DNS_CACHE_MAX: ${DNS_CACHE_MAX:-100}
       RATE_LIMIT_STATS_AUTH_MAX: ${RATE_LIMIT_STATS_AUTH_MAX:-5}
       RATE_LIMIT_STATS_AUTH_WINDOW_MS: ${RATE_LIMIT_STATS_AUTH_WINDOW_MS:-60000}
+      RATE_LIMIT_HEALTH_AUTH_MAX: ${RATE_LIMIT_HEALTH_AUTH_MAX:-10}
+      RATE_LIMIT_HEALTH_AUTH_WINDOW_MS: ${RATE_LIMIT_HEALTH_AUTH_WINDOW_MS:-60000}
       STATS_TOKEN: ${STATS_TOKEN:-}
       HEALTH_TOKEN: ${HEALTH_TOKEN:-}
       ADMIN_TOKEN: ${ADMIN_TOKEN:-}

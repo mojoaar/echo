@@ -3,8 +3,6 @@ import DocsHighlight from '@/components/docs/DocsHighlight';
 import SiteFooter from '@/components/ui/SiteFooter';
 import SiteHeader from '@/components/ui/SiteHeader';
 
-export const dynamic = 'force-dynamic';
-
 const defaultSiteUrl = 'https://echo.johansen.foo';
 
 export const metadata: Metadata = {
@@ -174,10 +172,12 @@ export default function DocsPage() {
             All public endpoints are <code>GET</code>. JSON endpoints return{' '}
             <code>Access-Control-Allow-Origin: *</code> and are rate limited per
             visitor IP — <code>/api/ip</code> returns plain text without CORS, and{' '}
-            <code>/api/stats</code> and <code>/api/health</code> omit CORS (health
-            is unthrottled). The visitor IP is read from <code>X-Real-IP</code>{' '}
-            first, then <code>X-Forwarded-For</code>; your reverse proxy must
-            overwrite these headers with the verified client address.
+            <code>/api/stats</code> and <code>/api/health</code> omit CORS. The
+            visitor IP is read from <code>X-Real-IP</code> first, then{' '}
+            <code>X-Forwarded-For</code>, only when <code>TRUST_PROXY=1</code>; your
+            reverse proxy must overwrite these headers with the verified client
+            address. Without <code>TRUST_PROXY</code>, requests are treated as having
+            no forwarded client IP.
           </p>
           <p>JSON errors use a stable shape:</p>
           <Code>{`{ "error": "human readable message", "code": "stable_code" }`}</Code>
@@ -202,6 +202,8 @@ export default function DocsPage() {
               <tr><td>/api/history</td><td>30</td></tr>
               <tr><td>/api/whois</td><td>10</td></tr>
               <tr><td>/api/dns</td><td>10</td></tr>
+              <tr><td>/api/stats (auth)</td><td>5</td></tr>
+              <tr><td>/api/health?readiness=1 (auth)</td><td>10</td></tr>
             </tbody>
           </table>
 
@@ -219,6 +221,7 @@ export default function DocsPage() {
   "city": "Mountain View",
   "region": "California",
   "country": "US",
+  "countryCode": "US",
   "countryName": "United States",
   "flag": "🇺🇸",
   "org": "Google LLC",
@@ -249,8 +252,11 @@ export default function DocsPage() {
   "asn": {
     "handle": "AS15169",
     "name": "GOOGLE",
+    "startAutnum": 15169,
+    "endAutnum": 15169,
     "country": "US",
-    "organization": "Google LLC"
+    "organization": "Google LLC",
+    "abuse": null
   }
 }`}</Code>
           </Endpoint>
@@ -262,10 +268,13 @@ export default function DocsPage() {
   "records": {
     "a": ["93.184.216.34"],
     "aaaa": [],
+    "cname": [],
     "mx": [],
     "ns": ["a.iana-servers.net"],
+    "soa": ["a.iana-servers.net hostmaster.iana.org"],
+    "srv": [],
     "txt": [],
-    "soa": ["a.iana-servers.net hostmaster.iana.org"]
+    "caa": []
   },
   "cache": "miss",
   "resolvedAt": "2026-08-20T10:00:00.000Z",
@@ -313,10 +322,11 @@ export default function DocsPage() {
             </thead>
             <tbody>
               <tr><td>APP_URL</td><td>https://echo.johansen.foo</td><td>Public origin used for metadata, sitemap and share links</td></tr>
+              <tr><td>TRUST_PROXY</td><td>(unset)</td><td>Set to 1 only when a reverse proxy overwrites X-Real-IP/X-Forwarded-For</td></tr>
               <tr><td>TZ</td><td>Europe/Copenhagen</td><td>Container timezone for logs and admin timestamps</td></tr>
               <tr><td>RATE_LIMIT_MAX</td><td>30</td><td>Legacy global fallback for request budget per window</td></tr>
               <tr><td>RATE_LIMIT_WINDOW_MS</td><td>60000</td><td>Legacy global fallback window</td></tr>
-              <tr><td>RATE_LIMIT_&lt;ENDPOINT&gt;_MAX</td><td>ip 60, json 30, history 30, whois 10, dns 10, stats-auth 5</td><td>Per-endpoint budget</td></tr>
+              <tr><td>RATE_LIMIT_&lt;ENDPOINT&gt;_MAX</td><td>ip 60, json 30, history 30, whois 10, dns 10, stats-auth 5, health-auth 10</td><td>Per-endpoint budget</td></tr>
               <tr><td>RATE_LIMIT_&lt;ENDPOINT&gt;_WINDOW_MS</td><td>60000</td><td>Per-endpoint window</td></tr>
               <tr><td>DNS_TIMEOUT_MS</td><td>6000</td><td>Overall DNS resolution deadline</td></tr>
               <tr><td>DNS_MAX_CONCURRENCY</td><td>2</td><td>Concurrent resolver jobs</td></tr>
@@ -346,9 +356,11 @@ export default function DocsPage() {
           <Code>{`docker compose pull
 docker compose up -d`}</Code>
           <p>
-            The service listens on port 3100. Keep the host firewall closed to direct
-            access if a reverse proxy is the only intended entry point; TLS and HSTS
-            are owned by the external TLS proxy. Data persists in the <code>echo-data</code> volume.
+            The service listens on loopback <code>127.0.0.1:3100</code>. A reverse
+            proxy on the same host reaches it there; set <code>TRUST_PROXY=1</code>{' '}
+            when that proxy overwrites the client IP headers. Keep the host firewall
+            closed as defense in depth. TLS and HSTS are owned by the external TLS proxy.
+            Data persists in the <code>echo-data</code> volume.
           </p>
 
           <h2 id="nginx">Nginx Proxy Manager</h2>
@@ -356,7 +368,8 @@ docker compose up -d`}</Code>
             NPM 2.x Proxy Hosts automatically overwrite <code>X-Real-IP</code>,{' '}
             <code>X-Forwarded-For</code>, <code>X-Forwarded-Proto</code> and{' '}
             <code>X-Forwarded-Host</code>, so a single-hop setup needs no manual
-            configuration. echo trusts <code>X-Real-IP</code> first.
+            configuration. echo trusts <code>X-Real-IP</code> first when{' '}
+            <code>TRUST_PROXY=1</code> is set.
           </p>
           <p>
             With Cloudflare in front, open the Advanced tab and add:{' '}

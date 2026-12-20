@@ -16,6 +16,7 @@ const blankCredentialEnv = {
   ADMIN_TOKEN: '',
   HEALTH_TOKEN: '',
   STATS_TOKEN: '',
+  TRUST_PROXY: '1',
 };
 
 export default defineConfig({

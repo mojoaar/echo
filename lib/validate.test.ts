@@ -22,6 +22,11 @@ describe('isValidIpv6', () => {
     expect(isValidIpv6('::')).toBe(true);
     expect(isValidIpv6('2606:4700:4700::1111')).toBe(true);
   });
+  it('accepts IPv4-embedded IPv6 forms', () => {
+    expect(isValidIpv6('::ffff:8.8.8.8')).toBe(true);
+    expect(isValidIpv6('2001:db8::1.2.3.4')).toBe(true);
+    expect(isValidIpv6('::ffff:999.8.8.8')).toBe(false);
+  });
   it('rejects malformed input', () => {
     expect(isValidIpv6('2001:::1')).toBe(false);
     expect(isValidIpv6('1::2::3')).toBe(false);

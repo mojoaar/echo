@@ -3,10 +3,13 @@ export interface DnsResponse {
   records: {
     a: string[];
     aaaa: string[];
+    cname: string[];
     mx: string[];
     ns: string[];
-    txt: string[];
     soa: string[];
+    srv: string[];
+    txt: string[];
+    caa: string[];
   };
 }
 export interface RdapInfoResponse {

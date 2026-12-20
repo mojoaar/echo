@@ -128,6 +128,15 @@ describe('lookupInfo', () => {
     expect(info.utcOffset).toBeNull();
   });
 
+  it('keeps hostname null when the resolver rejects', async () => {
+    const resolver = vi.fn(async () => {
+      throw new Error('too many pending lookups');
+    });
+    const readers = { city: { get: () => undefined }, asn: { get: () => undefined } };
+    const info = await lookupInfo('8.8.8.8', { hostname: true, readers, hostnameResolver: resolver });
+    expect(info.hostname).toBeNull();
+  });
+
   it('resolves hostnames through the injected resolver', async () => {
     const resolver = vi.fn(async () => 'cache.example.test');
     const readers = { city: { get: () => undefined }, asn: { get: () => undefined } };

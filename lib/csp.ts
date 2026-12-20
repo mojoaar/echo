@@ -27,14 +27,13 @@ export function contentSecurityPolicy(nonce?: string): string {
     themeInitializerHash,
     ...(nonce ? [`'nonce-${nonce}'`] : []),
     ...(process.env.NODE_ENV === 'development' ? ["'unsafe-eval'"] : []),
-    'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
     umami,
   ];
 
   return [
     `default-src 'self'`,
     `script-src ${scriptSources.join(' ')}`,
-    "style-src 'self' 'unsafe-inline' https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",
+    "style-src 'self' 'unsafe-inline'",
     "img-src 'self' https://a.basemaps.cartocdn.com https://b.basemaps.cartocdn.com https://c.basemaps.cartocdn.com https://d.basemaps.cartocdn.com",
     "font-src 'self' data:",
     `connect-src ${connectSources.join(' ')}`,

@@ -136,9 +136,26 @@ function normalize(rrtype: string, value: unknown): string[] {
     );
   }
   if (rrtype === 'CAA' && Array.isArray(value)) {
-    return (value as Array<{ critical: boolean; issue: string }>).map((c) =>
-      c.critical ? `[critical] ${c.issue}` : c.issue,
-    );
+    return (value as Array<{
+      critical?: boolean;
+      issue?: string;
+      issuewild?: string;
+      iodef?: string;
+      contactemail?: string;
+      contactphone?: string;
+    }>)
+      .map((record) => {
+        const parts: string[] = [];
+        if (record.issue) parts.push(record.issue);
+        if (record.issuewild) parts.push(`issuewild=${record.issuewild}`);
+        if (record.iodef) parts.push(`iodef=${record.iodef}`);
+        if (record.contactemail) parts.push(`contactemail=${record.contactemail}`);
+        if (record.contactphone) parts.push(`contactphone=${record.contactphone}`);
+        if (parts.length === 0) return null;
+        const text = parts.join(' ');
+        return record.critical ? `[critical] ${text}` : text;
+      })
+      .filter((entry): entry is string => entry !== null);
   }
   return Array.isArray(value) ? (value as string[]) : [];
 }

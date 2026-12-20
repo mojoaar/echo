@@ -202,9 +202,17 @@ const cachedRdapAsn: HostnameCache<RdapAsnInfo | null> = createHostnameCache<Rda
 );
 
 export async function fetchRdap(ip: string): Promise<RdapInfo | null> {
-  return cachedRdap.get(ip);
+  try {
+    return await cachedRdap.get(ip);
+  } catch {
+    return null;
+  }
 }
 
 export async function fetchRdapAsn(asn: number): Promise<RdapAsnInfo | null> {
-  return cachedRdapAsn.get(String(asn));
+  try {
+    return await cachedRdapAsn.get(String(asn));
+  } catch {
+    return null;
+  }
 }

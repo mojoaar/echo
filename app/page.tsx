@@ -21,6 +21,9 @@ import { classifyActivityActor, isActivityPathExcluded, recordActivityEvent, res
 
 export const dynamic = 'force-dynamic';
 
+const FEED_STATS_CACHE_MS = 30_000;
+let cachedFeedStats: { expiresAt: number; value: { total: number; ranges: FeedRanges } } | null = null;
+
 function logOperationalEvent(event: {
   category: string;
   endpoint: string;
@@ -134,32 +137,42 @@ export default async function Page({
 
   const now = Date.now();
   const DAY_MS = 86_400_000;
-  const stats = { total: 0, ranges: {} as FeedRanges };
+  let stats = { total: 0, ranges: {} as FeedRanges };
   try {
-    stats.total = countLookups();
-    stats.ranges = {
-      '24h': {
-        count: countSince(now - DAY_MS),
-        countries: countCountries(now - DAY_MS),
-        topCountries: topCountryCodes(12, now - DAY_MS),
-      },
-      '7d': {
-        count: countSince(now - 7 * DAY_MS),
-        countries: countCountries(now - 7 * DAY_MS),
-        topCountries: topCountryCodes(12, now - 7 * DAY_MS),
-      },
-      '30d': {
-        count: countSince(now - 30 * DAY_MS),
-        countries: countCountries(now - 30 * DAY_MS),
-        topCountries: topCountryCodes(12, now - 30 * DAY_MS),
-      },
-      all: {
-        count: stats.total,
-        countries: countCountries(),
-        topCountries: topCountryCodes(12),
-      },
-    };
+    if (!cachedFeedStats || cachedFeedStats.expiresAt <= now) {
+      const total = countLookups();
+      cachedFeedStats = {
+        expiresAt: now + FEED_STATS_CACHE_MS,
+        value: {
+          total,
+          ranges: {
+            '24h': {
+              count: countSince(now - DAY_MS),
+              countries: countCountries(now - DAY_MS),
+              topCountries: topCountryCodes(12, now - DAY_MS),
+            },
+            '7d': {
+              count: countSince(now - 7 * DAY_MS),
+              countries: countCountries(now - 7 * DAY_MS),
+              topCountries: topCountryCodes(12, now - 7 * DAY_MS),
+            },
+            '30d': {
+              count: countSince(now - 30 * DAY_MS),
+              countries: countCountries(now - 30 * DAY_MS),
+              topCountries: topCountryCodes(12, now - 30 * DAY_MS),
+            },
+            all: {
+              count: total,
+              countries: countCountries(),
+              topCountries: topCountryCodes(12),
+            },
+          },
+        },
+      };
+    }
+    stats = cachedFeedStats.value;
   } catch {
+    cachedFeedStats = null;
     logOperationalEvent({ category: 'database_read', endpoint: 'page', status: 'error', durationMs: 0 });
   }
 

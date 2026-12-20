@@ -1,10 +1,16 @@
-const CACHE = 'echo-v1';
-const CACHEABLE = /^\/_next\/static\//;
-const RUNTIME_ONLY = /^\/(api|_next\/data)\//;
+const CACHE = 'echo-v2';
+const STATIC_CACHEABLE = /^\/_next\/static\//;
+const SKIP = /^\/(api|_next\/data|admin)(\/|$)/;
 const MAX_ENTRIES = 50;
+const OFFLINE_URL = '/offline.html';
 
-self.addEventListener('install', () => {
-  self.skipWaiting();
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches
+      .open(CACHE)
+      .then((cache) => cache.add(OFFLINE_URL))
+      .then(() => self.skipWaiting()),
+  );
 });
 
 self.addEventListener('activate', (event) => {
@@ -16,37 +22,46 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+async function trimCache(cache) {
+  const keys = await cache.keys();
+  while (keys.length > MAX_ENTRIES) {
+    const oldest = keys.shift();
+    if (!oldest) break;
+    await cache.delete(oldest);
+  }
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (RUNTIME_ONLY.test(url.pathname)) return;
+  if (SKIP.test(url.pathname)) return;
 
-  if (request.mode === 'navigate' || !CACHEABLE.test(url.pathname)) {
+  if (STATIC_CACHEABLE.test(url.pathname)) {
     event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response.ok && CACHEABLE.test(url.pathname)) {
+      caches.match(request).then((hit) => {
+        if (hit) return hit;
+        return fetch(request).then((response) => {
+          if (response.ok) {
             const copy = response.clone();
             caches.open(CACHE).then(async (cache) => {
-              const keys = await cache.keys();
-              if (keys.length >= MAX_ENTRIES) {
-                await cache.delete(keys[0]);
-              }
-              cache.put(request, copy);
+              await cache.put(request, copy);
+              await trimCache(cache);
             });
           }
           return response;
-        })
-        .catch(() =>
-          caches.match(request).then((hit) => hit || caches.match('/')),
-        ),
+        });
+      }),
     );
     return;
   }
 
-  event.respondWith(
-    caches.match(request).then((hit) => hit || fetch(request)),
-  );
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request).catch(() =>
+        caches.match(OFFLINE_URL).then((offline) => offline || new Response('Offline', { status: 503, headers: { 'content-type': 'text/plain' } })),
+      ),
+    );
+  }
 });
