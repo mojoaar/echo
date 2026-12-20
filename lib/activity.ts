@@ -131,25 +131,47 @@ function filterSql(options: ActivityQuery): { sql: string; params: Array<string 
 
   if (types) {
     const accepted = types.filter((value): value is ActivityLookupType => lookupTypes.has(value));
-    if (!accepted.length) clauses.push('1 = 0');
-    else clauses.push(`lookup_type IN (${placeholders(accepted)})`), params.push(...accepted);
+    if (!accepted.length) {
+      clauses.push('1 = 0');
+    } else {
+      clauses.push(`lookup_type IN (${placeholders(accepted)})`);
+      params.push(...accepted);
+    }
   }
   if (channel) {
     const accepted = channel.filter((value): value is ActivityChannel => channels.has(value));
-    if (!accepted.length) clauses.push('1 = 0');
-    else clauses.push(`channel IN (${placeholders(accepted)})`), params.push(...accepted);
+    if (!accepted.length) {
+      clauses.push('1 = 0');
+    } else {
+      clauses.push(`channel IN (${placeholders(accepted)})`);
+      params.push(...accepted);
+    }
   }
   if (actor) {
     const accepted = actor.filter((value): value is ActivityActor => actors.has(value));
-    if (!accepted.length) clauses.push('1 = 0');
-    else clauses.push(`actor IN (${placeholders(accepted)})`), params.push(...accepted);
+    if (!accepted.length) {
+      clauses.push('1 = 0');
+    } else {
+      clauses.push(`actor IN (${placeholders(accepted)})`);
+      params.push(...accepted);
+    }
   }
-  if (options.country !== undefined) clauses.push('iso = ?'), params.push(options.country);
+  if (options.country !== undefined) {
+    clauses.push('iso = ?');
+    params.push(options.country);
+  }
   if (options.outcome !== undefined) {
-    if (!outcomes.has(options.outcome)) clauses.push('1 = 0');
-    else clauses.push('outcome = ?'), params.push(options.outcome);
+    if (!outcomes.has(options.outcome)) {
+      clauses.push('1 = 0');
+    } else {
+      clauses.push('outcome = ?');
+      params.push(options.outcome);
+    }
   }
-  if (options.ip !== undefined) clauses.push('ip = ?'), params.push(options.ip);
+  if (options.ip !== undefined) {
+    clauses.push('ip = ?');
+    params.push(options.ip);
+  }
   return { sql: clauses.join(' AND '), params };
 }
 

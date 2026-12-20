@@ -29,7 +29,7 @@ describe('buildLookupUrl', () => {
   });
 
   it('rejects an invalid base URL', () => {
-    expect(() => buildLookupUrl('not a URL', '8.8.8.8')).toThrow();
+    expect(() => buildLookupUrl('not a URL', '8.8.8.8')).toThrow('Invalid URL');
   });
 });
 

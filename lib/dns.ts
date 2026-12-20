@@ -113,10 +113,6 @@ export function isPublicHostname(name: string): boolean {
   return !DISALLOWED_SUFFIXES.some((suffix) => normalized.endsWith(suffix));
 }
 
-function empty(): DnsRecords {
-  return { a: [], aaaa: [], cname: [], mx: [], ns: [], soa: [], srv: [], txt: [], caa: [] };
-}
-
 function normalize(rrtype: string, value: unknown): string[] {
   if (rrtype === 'MX' && Array.isArray(value)) {
     return (value as Array<{ exchange: string; priority: number }>).map(

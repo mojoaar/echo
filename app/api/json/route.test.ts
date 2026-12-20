@@ -5,7 +5,6 @@ import { join } from 'node:path';
 import { GET, OPTIONS } from './route';
 import { initDb, closeDb } from '@/lib/db';
 import { resetRateLimiter } from '@/lib/ratelimit';
-import * as db from '@/lib/db';
 
 const { recordActivityEvent } = vi.hoisted(() => ({ recordActivityEvent: vi.fn() }));
 

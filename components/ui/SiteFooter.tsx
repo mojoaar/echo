@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { getVersion } from '@/lib/version';
 
 const defaultSiteUrl = 'https://echo.johansen.foo';
@@ -16,7 +17,7 @@ export default function SiteFooter() {
       </p>
       <p>
         <code>curl {baseUrl}/api/ip</code> · <code>curl {baseUrl}/api/json</code> ·{' '}
-        <a href="/docs" rel="noreferrer">Docs</a>
+        <Link href="/docs">Docs</Link>
       </p>
       <p>
         Built with{' '}

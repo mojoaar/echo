@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createElement } from 'react';
-import type { ReactNode } from 'react';
 
 const { cookies, noStore, notFound, queryActivity, verifyAdminSession } = vi.hoisted(() => ({
   cookies: vi.fn(),
@@ -66,14 +65,6 @@ afterEach(() => {
 
 function pageCookies(value?: string) {
   cookies.mockResolvedValue({ get: () => (value ? { value } : undefined) });
-}
-
-function hasText(node: ReactNode, text: string): boolean {
-  if (typeof node === 'string') return node.includes(text);
-  if (!node || typeof node !== 'object') return false;
-  if (Array.isArray(node)) return node.some((child) => hasText(child, text));
-  const element = node as { props?: { children?: ReactNode } };
-  return hasText(element.props?.children, text);
 }
 
 describe('admin page', () => {

@@ -75,7 +75,7 @@ for (const target of targets) {
       lastError = undefined;
       break;
     } catch (err) {
-      if (!/^HTTP 404 /.test(err.message)) throw err;
+      if (!(err instanceof Error && err.message.startsWith('HTTP 404 '))) throw err;
       lastError = err;
     }
   }

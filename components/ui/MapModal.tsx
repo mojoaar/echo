@@ -78,7 +78,6 @@ export default function MapModal({ lat, lon, apiKey, onClose }: { lat: number; l
   useEffect(() => {
     let map: { remove: () => void; invalidateSize: () => void } | null = null;
     let cancelled = false;
-    setMapError(false);
     ensureLeaflet()
       .then(() => {
         if (cancelled || !ref.current || !window.L) return;

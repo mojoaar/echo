@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - `/api/stats` documents `Authorization: Bearer` as the preferred authentication method; `?token=` remains supported but is deprecated and returns a `Warning` header.
+- `npm run lint` now runs oxlint alongside TypeScript type checking; ESLint is not used because `typescript-eslint` does not support the repo's TypeScript 7.
 
 ### Fixed
 
